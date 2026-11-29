@@ -1367,8 +1367,20 @@ table.source-table td{max-width:430px;white-space:normal;vertical-align:top}
 </div></div><!-- /pptzone -->
 <!-- ============ 数据缺口清单（待你确认/补充） ============ -->
 <details class="fold" id="datagap">
-<summary>📋 数据缺口清单：以下数据我暂未能自动更新，待你确认口径或单独指路（点击展开/折叠）</summary>
-<div class="foldbody">
+<summary>📋 数据缺口清单：①周度需手工补数对照表（每周更新时先看这里）②长期缺源字段（点击展开/折叠）</summary>
+<div class="foldbody"><p class="note" style="margin:6px 0 8px">每周更新流程：Excel 能取到的指标自动更新；下表"需手工"项请把数据或截图发我，我补进报告并同步图表。</p>
+<table class="sum" style="table-layout:fixed;font-size:12.5px">
+<thead><tr><th style="width:44px">编号</th><th style="width:17%">指标</th><th style="width:19%">正常来源</th><th style="width:12%">Excel 最新</th><th style="width:15%">报告当前值</th><th style="width:9%">频率</th><th>缺口说明</th></tr></thead>
+<tbody>
+<tr><td class="c">M01</td><td>沪锡 连一－连二（元/吨）</td><td>SMM Excel·锡锭升贴水（连一/连二结算价列）</td><td>11/11</td><td>+12,000（11/19）</td><td>日度</td><td>Excel 结算价列滞后约一周，周内日度值需盘口或截图手工补</td></tr>
+<tr><td class="c">M02</td><td>LME Cash-3M 升贴水（美元/吨）</td><td>SMM Excel·持仓量 sheet</td><td>10/23</td><td>700（11/16）</td><td>日度</td><td>Excel 停更于 10/23，需 LME 盘面数据手工补</td></tr>
+<tr><td class="c">M03</td><td>调期费（Mysteel 口径，美元/吨）</td><td>两份 Excel 均无此指标</td><td>—</td><td>243.83（11/20）</td><td>日度</td><td>无源，需 Mysteel 终端或行情截图</td></tr>
+<tr><td class="c">M04</td><td>SMM 社库（吨）</td><td>SMM Excel·库存（周）</td><td>11/13</td><td>5,673（沿用）</td><td>周度</td><td>Excel 滞后，当周值可手工补</td></tr>
+<tr><td class="c">M05</td><td>SHFE 周度库存（SMM 口径，吨）</td><td>SMM Excel·库存（周）</td><td>11/13</td><td>4,294（沿用）</td><td>周度</td><td>同上；另有 Mysteel 口径可自动取（口径不同，不混用）</td></tr>
+<tr><td class="c">M06</td><td>SHFE 仓单 周内日度值（吨）</td><td>Mysteel Excel·SHFE库存（分地区加总）</td><td>周度正常</td><td>已自动补至 11/27</td><td>日度</td><td>周度值已可自动更新；周内逐日值仍需手工</td></tr>
+<tr><td class="c">M07</td><td>云锡升贴水报价（元/吨）</td><td>每日报价（你提供）</td><td>—</td><td>手工</td><td>不定期</td><td>报价变动发我即更新（如 11/27 报 +10,000）</td></tr>
+</tbody></table>
+<p class="note" style="margin:8px 0 0">上次对照：2026-W48（11/30）——M06 已由 Mysteel 周度自动补到 11/27；M01–M05、M07 待手工数据。</p>
 <ul class="sq">
 <li><b>A04–A05 新能源车渗透率</b>：产量渗透率与销量渗透率在钢联原表均标注停更。</li>
 <li><b>A06–A10 重点缺源</b>：彩电耗锡量、有色与美股 60 日滚动相关性底稿、全球矿山 C2 成本、国内与缅甸矿成本、现货成交指数。</li>
