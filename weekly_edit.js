@@ -4,7 +4,7 @@
   const storageKey = 'tin-weekly-text-edits-v2:' + location.pathname;
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch (_) {}
-  const selector = '#reportWrap .tone,#reportWrap .note,#reportWrap .lead,#reportWrap .cap,#reportWrap .stats,#reportWrap td';
+  const selector = '#reportWrap .tone,#reportWrap .note,#reportWrap .lead,#reportWrap .cap,#reportWrap .stats,#reportWrap td,#reportWrap .verdict .t,#reportWrap .verdict .d,#reportWrap .verdict p';
   const nodes = [...document.querySelectorAll(selector)].filter(node => !node.closest('#rawDataPanel') && !node.querySelector('td'));
   let timer = 0;
   function persist() {
