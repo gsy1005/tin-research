@@ -78,6 +78,20 @@
   }
 
   function apply() {
+    /* SMM 1#锡官方报价自 11/13 起停更：现货均价行切换为钢联有色市场均价（d988），基差行切换为钢联口径（d989） */
+    var smmRow = rowByLabel('SMM 1#锡·均价');
+    if (smmRow) {
+      setText(smmRow.cells[1], '现货均价·钢联');
+      smmRow.dataset.seriesKey = 'd988';
+      fillRow(smmRow, 'd988', 0);
+    }
+    var basisRow = rowByLabel('基差＝现货−主力');
+    if (basisRow) {
+      setText(basisRow.cells[1], '基差＝现货−主力(钢联)');
+      basisRow.dataset.seriesKey = 'd989';
+      fillRow(basisRow, 'd989', 0);
+    }
+
     var cashRow = rowByLabel('LME锡3M·美元') || rowByLabel('LME Cash-3M·美元/吨');
     if (cashRow) {
       setText(cashRow.cells[1], 'LME Cash-3M·美元/吨');
