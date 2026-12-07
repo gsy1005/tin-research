@@ -78,6 +78,11 @@
   }
 
   function apply() {
+    /* 基差行已删除，组别更名：基差结构 → 价差 */
+    document.querySelectorAll('#dtable td').forEach(function (td) {
+      if (td.textContent.trim() === '基差结构') td.textContent = '价差';
+    });
+
     /* SMM 1#锡官方报价自 11/13 起停更：现货均价行切换为钢联有色市场均价（d988），基差行切换为钢联口径（d989） */
     var smmRow = rowByLabel('SMM 1#锡·均价');
     if (smmRow) {

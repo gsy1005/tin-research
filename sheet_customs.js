@@ -223,6 +223,11 @@
     var host = document.getElementById('charts');
     if (!host) return;
     removeCopperChart();
+    /* 月差图表标题统一口径：00-02 即连一-连二 */
+    document.querySelectorAll('#charts .cbox').forEach(function (box) {
+      var t = box.querySelector('.ct span');
+      if (t && /锡00-02价差/.test(t.textContent)) t.textContent = t.textContent.replace('锡00-02价差', '连一-连二价差(00-02)');
+    });
     if (!host.querySelector('.customs-chart')) addCustomsCharts();
     if (!host.querySelector('.indonesia-chart')) addIndonesiaChart();
     if (!host.querySelector('.cash3m-chart')) addCash3MChart();
