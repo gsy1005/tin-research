@@ -1145,6 +1145,235 @@ def enrich_report(report: dict) -> dict:
     return result
 
 
+
+import math
+from typing import Any
+
+import pandas as pd
+
+
+MA_PRESETS = {
+    "trend": {"label": "趋势 20 / 60 / 120", "periods": (20, 60, 120)},
+    "swing": {"label": "波段 10 / 30 / 60", "periods": (10, 30, 60)},
+    "agile": {"label": "灵敏 5 / 20 / 60", "periods": (5, 20, 60)},
+}
+
+
+def _number(value: Any) -> float | None:
+    if value is None or pd.isna(value):
+        return None
+    result = float(value)
+    return result if math.isfinite(result) else None
+
+
+def _rounded(value: Any) -> float | None:
+    number = _number(value)
+    return round(number, 4) if number is not None else None
+
+
+def enrich_ma_level(level: dict, frame: pd.DataFrame, periods: tuple[int, int, int]) -> None:
+    """Attach a transparent SMA regime and matching chart series to one level."""
+    fast_n, middle_n, slow_n = periods
+    work = frame.copy().sort_values("timestamp").reset_index(drop=True)
+    work["ma_fast"] = work.close.rolling(fast_n).mean()
+    work["ma_middle"] = work.close.rolling(middle_n).mean()
+    work["ma_slow"] = work.close.rolling(slow_n).mean()
+    previous_close = work.close.shift(1)
+    tr = pd.concat([
+        work.high - work.low,
+        (work.high - previous_close).abs(),
+        (work.low - previous_close).abs(),
+    ], axis=1).max(axis=1)
+    work["ma_atr"] = tr.rolling(14).mean()
+
+    by_time = {}
+    for row in work.itertuples(index=False):
+        by_time[str(row.timestamp)] = {
+            "ma_fast": _rounded(row.ma_fast),
+            "ma_middle": _rounded(row.ma_middle),
+            "ma_slow": _rounded(row.ma_slow),
+        }
+    for bar in level.get("chart", {}).get("bars", []):
+        bar.update(by_time.get(str(bar.get("t")), {"ma_fast": None, "ma_middle": None, "ma_slow": None}))
+
+    last = work.iloc[-1]
+    fast, middle, slow = (_number(last[key]) for key in ("ma_fast", "ma_middle", "ma_slow"))
+    close = float(last.close)
+    atr = _number(last.ma_atr)
+    lookback = min(5, len(work) - 1)
+    middle_previous = _number(work.ma_middle.iloc[-1 - lookback])
+    slow_previous = _number(work.ma_slow.iloc[-1 - lookback])
+    middle_slope = middle - middle_previous if middle is not None and middle_previous is not None else None
+    slow_slope = slow - slow_previous if slow is not None and slow_previous is not None else None
+
+    state = "样本不足"
+    direction = "wait"
+    if all(value is not None for value in (fast, middle, slow, middle_slope, slow_slope)):
+        if close > fast > middle > slow and middle_slope > 0 and slow_slope >= 0:
+            state, direction = "多头排列", "long"
+        elif close < fast < middle < slow and middle_slope < 0 and slow_slope <= 0:
+            state, direction = "空头排列", "short"
+        elif fast > middle > slow:
+            state = "均线多头·价格未确认"
+        elif fast < middle < slow:
+            state = "均线空头·价格未确认"
+        else:
+            state = "均线缠绕 / 过渡"
+
+    cross = "无新交叉"
+    if len(work) >= 2:
+        previous = work.iloc[-2]
+        previous_fast, previous_middle = _number(previous.ma_fast), _number(previous.ma_middle)
+        if None not in (fast, middle, previous_fast, previous_middle):
+            if previous_fast <= previous_middle and fast > middle:
+                cross = "快线金叉中线"
+            elif previous_fast >= previous_middle and fast < middle:
+                cross = "快线死叉中线"
+
+    near_value = False
+    pullback_state = "样本不足"
+    if atr is not None and atr > 0 and fast is not None and middle is not None:
+        distance = min(abs(close - fast), abs(close - middle))
+        near_value = distance <= atr * 0.5
+        pullback_state = f"距离快线/中线 {distance:.4f}，{'已进入' if near_value else '尚未进入'} 0.5×ATR 回踩观察区"
+
+    level["ma_system"] = {
+        "periods": [fast_n, middle_n, slow_n],
+        "fast": _rounded(fast), "middle": _rounded(middle), "slow": _rounded(slow),
+        "middle_slope": _rounded(middle_slope), "slow_slope": _rounded(slow_slope),
+        "state": state, "direction": direction, "cross": cross,
+        "near_value": near_value, "pullback_state": pullback_state,
+        "price_side": "收盘位于快线上方" if fast is not None and close > fast else "收盘位于快线下方" if fast is not None and close < fast else "收盘贴近快线",
+    }
+
+
+def build_ma_system(
+    direction: str,
+    levels: dict[str, dict],
+    equity: float,
+    spec: dict,
+    risk_pct: float,
+    preset: str,
+) -> dict:
+    config = MA_PRESETS.get(preset, MA_PRESETS["trend"])
+    fast_n, middle_n, slow_n = config["periods"]
+    ma_levels = [levels[timeframe]["ma_system"] for timeframe in ("day", "60m", "15m")]
+    day, middle, execution = (levels[timeframe] for timeframe in ("day", "60m", "15m"))
+    day_ma, middle_ma, execution_ma = day["ma_system"], middle["ma_system"], execution["ma_system"]
+    day_ok = direction != "wait" and day_ma["direction"] == direction
+    middle_ok = direction != "wait" and middle_ma["direction"] == direction
+    execution_ok = direction != "wait" and execution_ma["direction"] == direction
+    aligned = sum(item["direction"] == direction for item in ma_levels) if direction != "wait" else 0
+    summary = f"{config['label']}：{aligned}/3 个级别与{('做多' if direction == 'long' else '做空' if direction == 'short' else '观望')}同向。日线权限 {'通过' if day_ok else '未通过'}，60m 位置 {'通过' if middle_ok else '未通过'}，15m 触发环境 {'通过' if execution_ok else '未通过'}。"
+
+    setup = {
+        "eligible": False, "entry": None, "moving_average_stop": None, "stop": None,
+        "atr_buffer": None, "target1": None, "target2": None, "next_structure": None,
+        "space_r": None, "per_lot_risk": None, "max_lots": None, "planned_risk": None,
+        "risk_budget": equity * risk_pct if direction != "wait" else 0.0,
+        "risk_pct": risk_pct, "reason": "", "conditions": [], "management": [],
+        "at_pullback_zone": bool(execution_ma.get("near_value")),
+    }
+    if direction not in ("long", "short"):
+        setup["reason"] = "方向未明，不生成均线交易票据。"
+        return {"preset": preset, "preset_label": config["label"], "periods": list(config["periods"]), "levels": ma_levels, "summary": summary, "environment_ready": False, "setup": setup}
+
+    atr = _number(execution.get("atr"))
+    fast, middle_value = _number(execution_ma.get("fast")), _number(execution_ma.get("middle"))
+    entry = stop = moving_average_stop = target1 = target2 = next_structure = space_r = None
+    if atr is not None and atr > 0 and fast is not None and middle_value is not None:
+        buffer_value = atr * 0.25
+        if direction == "long":
+            entry = max(float(execution["last_high"]), fast)
+            moving_average_stop = middle_value
+            stop = middle_value - buffer_value
+            candidates = [float(level[key]) for level in (execution, middle, day) for key in ("resistance",) if level.get(key) is not None and float(level[key]) > entry]
+            next_structure = min(candidates) if candidates else None
+        else:
+            entry = min(float(execution["last_low"]), fast)
+            moving_average_stop = middle_value
+            stop = middle_value + buffer_value
+            candidates = [float(level[key]) for level in (execution, middle, day) for key in ("support",) if level.get(key) is not None and float(level[key]) < entry]
+            next_structure = max(candidates) if candidates else None
+        risk = abs(entry - stop)
+        if stop > 0 and risk > 1e-9:
+            target1 = entry + risk if direction == "long" else entry - risk
+            target2 = entry + 2 * risk if direction == "long" else entry - 2 * risk
+            space_r = abs(next_structure - entry) / risk if next_structure is not None else None
+        else:
+            entry = stop = moving_average_stop = None
+        setup.update({
+            "entry": entry, "moving_average_stop": moving_average_stop, "stop": stop,
+            "atr_buffer": buffer_value, "target1": target1, "target2": target2,
+            "next_structure": next_structure, "space_r": space_r,
+        })
+
+    tick, multiplier = spec.get("tick"), spec.get("multiplier")
+    if entry is not None and stop is not None:
+        entry = round(entry / tick) * tick if tick else entry
+        if tick:
+            entry = math.ceil(entry / tick - 1e-10) * tick if direction == "long" else math.floor(entry / tick + 1e-10) * tick
+            stop = math.floor(stop / tick + 1e-10) * tick if direction == "long" else math.ceil(stop / tick - 1e-10) * tick
+        for key in ("moving_average_stop", "target1", "target2", "next_structure"):
+            value = setup.get(key)
+            setup[key] = round(value / tick) * tick if value is not None and tick else value
+        setup.update({"entry": entry, "stop": stop})
+        risk = abs(entry - stop)
+        setup["space_r"] = abs(setup["next_structure"] - entry) / risk if setup.get("next_structure") is not None and risk > 0 else None
+        environment_ready = day_ok and middle_ok and execution_ok
+        setup["eligible"] = bool(environment_ready and execution_ma.get("near_value") and setup["space_r"] is not None and setup["space_r"] >= 1.5)
+        if multiplier and tick:
+            per_lot = risk * multiplier + 2 * tick * multiplier
+            lots = math.floor(setup["risk_budget"] / per_lot) if per_lot > 0 and setup["eligible"] else 0
+            setup.update({"per_lot_risk": per_lot, "max_lots": lots, "planned_risk": lots * per_lot})
+        else:
+            setup["reason"] = "该品种合约乘数或最小跳动尚未核验，只输出价格规则，不输出手数。"
+    else:
+        setup["reason"] = "慢线、ATR 或执行级别样本不足，暂不生成均线价格票据。"
+
+    if direction == "long" and day_ma["direction"] == "short" or direction == "short" and day_ma["direction"] == "long":
+        setup["eligible"] = False
+        setup["max_lots"] = 0 if setup.get("per_lot_risk") is not None else None
+        setup["planned_risk"] = 0 if setup.get("per_lot_risk") is not None else None
+        setup["reason"] = "日线均线方向相反，不允许把 15m 反弹/回落直接升级为均线趋势单。"
+    elif not setup["eligible"] and not setup["reason"]:
+        missing = []
+        if not day_ok:
+            missing.append("日线未形成同向完整排列")
+        if not middle_ok:
+            missing.append("60m 未形成同向完整排列")
+        if not execution_ok:
+            missing.append("15m 尚未同向确认")
+        if not execution_ma.get("near_value"):
+            missing.append("价格不在 15m 快线/中线回踩区")
+        if setup.get("space_r") is None or setup.get("space_r", 0) < 1.5:
+            missing.append("下一结构不足 1.5R 或缺失")
+        setup["reason"] = "；".join(missing) + "。条件未齐时手数为 0，不用缩窄止损凑盈亏比。"
+
+    side = "上方" if direction == "long" else "下方"
+    reverse_side = "下方" if direction == "long" else "上方"
+    setup["conditions"] = [
+        f"日线与 60m 必须同时保持{'多头' if direction == 'long' else '空头'}完整排列：收盘、MA{fast_n}、MA{middle_n}、MA{slow_n} 顺序正确，且中线与慢线斜率不反向。",
+        f"15m 先回踩 MA{fast_n} / MA{middle_n} 的 0.5×ATR 观察区，但不允许收盘持续失守 MA{middle_n}；在均线缠绕区不追单。",
+        f"等待 15m 重新{'突破最近一根完整 K 线高点' if direction == 'long' else '跌破最近一根完整 K 线低点'}才触发；参考价 {entry if entry is not None else '—'}，实际触发时必须重新计算均线和票据。",
+        f"初始止损放在 15m MA{middle_n} 的{reverse_side}再加 0.25×ATR 缓冲；下一结构至少保留 1.5R，否则放弃。",
+        f"结构主干与 MACD 不得给出明确反向失效；均线只增加趋势与节奏过滤，不覆盖缠论/素论结构止损。",
+    ]
+    setup["management"] = [
+        f"到 1R 且 15m 收盘仍在 MA{fast_n} {side}，减仓约 1/3；只有出现新的同向 15m 更高底/更低顶后，余仓止损才向入场价收紧。",
+        f"到 2R 再减约 1/3；余仓以最新 15m MA{middle_n} 与最近同向结构位中更靠近价格者跟踪，并保留当时 0.25×ATR 缓冲。",
+        f"15m 连续两根收盘失守 MA{middle_n}，或快线反向穿越中线，退出余仓；60m 收盘反向突破中线则不等第二根，直接按失效处理。",
+        "移动止损只能降低风险：多单只上移、空单只下移；均线或 ATR 反向变化时不得放宽。三类交易票据同品种只能选一种，不得重复计算仓位。",
+    ]
+    environment_ready = day_ok and middle_ok and execution_ok
+    return {
+        "preset": preset, "preset_label": config["label"], "periods": list(config["periods"]),
+        "levels": ma_levels, "summary": summary, "environment_ready": environment_ready,
+        "setup": setup,
+        "method_note": f"简单移动平均线 SMA；排列、5 根斜率、快/中线交叉和 0.5×ATR 回踩区均由已收盘 K 线计算。金叉/死叉只作状态提示，不能单独触发开仓。",
+    }
+
+
 ENDPOINTS = {
     "day": "getDailyKLine?symbol={symbol}",
     "60m": "getFewMinLine?symbol={symbol}&type=60",
@@ -1223,10 +1452,15 @@ def custom_checks(text: str, direction: str, execution: dict) -> list[dict]:
     checks = []
     bullish = direction == "long"
     macd = execution.get("macd_numbers", {})
-    if "AMA" in text.upper() or "均线" in text:
+    if "AMA" in text.upper():
         close, ama = execution.get("last_close"), execution.get("ama")
         passed = None if close is None or ama is None else (close > ama if bullish else close < ama)
         checks.append({"rule": "AMA 环境过滤", "passed": passed, "detail": f"要求 15m 收盘位于 AMA {'上方' if bullish else '下方'}；当前收盘 {close}，AMA {ama}。"})
+    if "均线" in text:
+        ma = execution.get("ma_system", {})
+        expected = direction
+        passed = ma.get("direction") == expected if ma else None
+        checks.append({"rule": "均线排列过滤", "passed": passed, "detail": f"要求 15m 均线形成完整{'多头' if bullish else '空头'}排列；当前状态为 {ma.get('state', '暂无')}，交叉状态为 {ma.get('cross', '暂无')}。"})
     if "MACD" in text.upper() or "金叉" in text or "死叉" in text:
         dif, dea = macd.get("dif"), macd.get("dea")
         passed = None if dif is None or dea is None else (dif > dea if bullish else dif < dea)
@@ -1279,14 +1513,14 @@ def build_setup(direction: str, levels: dict[str, dict], custom_logic: str) -> d
             "日线不得已经出现反向失效；若逆日线，只按 C 类战术仓处理。",
             "60m 向上突破最近结构或中枢后，回踩不回到原失效区；若中枢回驰，原离开降级为未确认。",
             "15m 形成确认底分型或更高底，再突破其后首个反弹高点；以真实触发价重算全部票据。",
-            "15m 收盘保持在 AMA 上方，DIF/DEA 与价格触发不冲突；冲突时等待，不提前猜。",
+            "15m 收盘保持在 AMA 上方，均线排列与 DIF/DEA 不跟价格触发冲突；冲突时等待，不提前猜。",
         ]
     elif direction == "short":
         conditions = [
             "日线不得已经出现反向失效；若逆日线，只按 C 类战术仓处理。",
             "60m 向下跌破最近结构或中枢后，反抽不回到原失效区；若中枢回驰，原离开降级为未确认。",
             "15m 形成确认顶分型或更低顶，再跌破反抽后的回落低点；以真实触发价重算全部票据。",
-            "15m 收盘保持在 AMA 下方，DIF/DEA 与价格触发不冲突；冲突时等待，不提前猜。",
+            "15m 收盘保持在 AMA 下方，均线排列与 DIF/DEA 不跟价格触发冲突；冲突时等待，不提前猜。",
         ]
     else:
         conditions = ["日线与 60m 均未给出可用方向，保持观望；等待任一侧完成突破、回抽和小级别二次确认。"]
@@ -1389,19 +1623,22 @@ def build_reaction(direction: str, levels: dict[str, dict], equity: float, spec:
     return result
 
 
-def analyse_one(item: dict, equity: float, now: pd.Timestamp) -> dict:
+def analyse_one(item: dict, equity: float, now: pd.Timestamp, ma_preset: str = "trend") -> dict:
     raw = item.get("symbol", "")
     requested = item.get("direction", "auto")
     logic = str(item.get("logic", "") or "").strip()[:500]
     try:
         if requested not in DIRECTIONS:
             raise ValueError("方向只能是自动、做多或做空")
+        if ma_preset not in MA_PRESETS:
+            raise ValueError("均线参数只能选择趋势、波段或灵敏预设")
         remote, base, name = normalize_symbol(raw)
         levels: dict[str, dict] = {}
         ranges, dropped, urls = {}, {}, {}
         for timeframe in ENDPOINTS:
             frame, url, removed = fetch_bars(remote, timeframe, now)
             levels[timeframe] = level_structure(frame, timeframe, include_probability=False)
+            enrich_ma_level(levels[timeframe], frame, MA_PRESETS[ma_preset]["periods"])
             complete_end = frame.timestamp.iloc[-1] + pd.Timedelta(minutes=int(timeframe.removesuffix("m"))) if timeframe != "day" else frame.timestamp.iloc[-1]
             ranges[timeframe] = {"first": str(frame.timestamp.iloc[0]), "last": str(frame.timestamp.iloc[-1]), "complete_end": str(complete_end), "count": len(frame)}
             dropped[timeframe] = removed
@@ -1419,7 +1656,8 @@ def analyse_one(item: dict, equity: float, now: pd.Timestamp) -> dict:
         ama = levels["15m"].get("ama")
         close = levels["15m"].get("last_close")
         ama_ok = ama is not None and close is not None and ((close > ama) if direction == "long" else (close < ama) if direction == "short" else False)
-        ready = direction != "wait" and not opposite_day and same_mid and same_exec and macd_ok and ama_ok
+        ma_execution_ok = direction != "wait" and levels["15m"]["ma_system"]["direction"] == direction
+        ready = direction != "wait" and not opposite_day and same_mid and same_exec and macd_ok and ama_ok and ma_execution_ok
         direction_cn = {"long": "做多", "short": "做空", "wait": "观望"}[direction]
         if direction == "wait":
             headline = "目前没有足够方向权限"
@@ -1454,16 +1692,18 @@ def analyse_one(item: dict, equity: float, now: pd.Timestamp) -> dict:
             sizing_note = "结构价格不足，或该品种尚未核验合约乘数/最小跳动；只输出技术研究，不生成手数。"
         reaction = build_reaction(direction, levels, equity, spec)
         options = build_options_macd({"levels": [levels[tf] for tf in ("day", "60m", "15m")]})
+        ma_system = build_ma_system(direction, levels, equity, spec, risk_pct, ma_preset)
         return {
             "status": "ok", "input": raw, "name": name, "base": base, "research_symbol": remote,
             "contract_note": f"用户输入 {raw}；本次统一映射到 {remote} 主连做连续结构研究。主连不是直接下单合约，实际下单月份、乘数与跳动须在交易端复核。",
             "requested_direction": requested, "direction": direction, "direction_label": direction_cn,
             "auto_direction": auto, "ready": ready, "headline": headline,
-            "diagnosis": f"日线 {day_dir} / 60m {mid_dir} / 15m {exec_dir}；AMA 过滤 {'通过' if ama_ok else '未通过'}，15m MACD 同向过滤 {'通过' if macd_ok else '未通过'}。这是规则状态，不是盈利概率。",
+            "diagnosis": f"日线 {day_dir} / 60m {mid_dir} / 15m {exec_dir}；AMA 过滤 {'通过' if ama_ok else '未通过'}，15m MACD 同向过滤 {'通过' if macd_ok else '未通过'}，15m 均线排列 {'通过' if ma_execution_ok else '未通过'}。这是规则状态，不是盈利概率。",
             "risk_class": risk_class, "risk_pct": risk_pct, "risk_budget": risk_budget,
             "spec": spec, "per_lot_risk": per_lot, "max_lots": max_lots,
             "planned_risk": planned_risk, "sizing_note": sizing_note,
             "levels": [levels[tf] for tf in ("day", "60m", "15m")], "options_macd": options,
+            "ma_system": ma_system,
             "setup": setup, "reaction_setup": reaction, "ranges": ranges, "dropped_forming_bars": dropped,
             "source": "新浪财经期货主连公开 K 线", "source_urls": urls,
         }
@@ -1520,14 +1760,17 @@ def browser_analyse(payload_json: str, market_json: str, now_iso: str) -> str:
         if not math.isfinite(equity) or not 10_000 <= equity <= 1_000_000_000_000:
             raise ValueError("账户权益需在 1 万至 1 万亿元之间")
         now = pd.Timestamp(now_iso)
-        results = [analyse_one(item, equity, now) for item in items]
+        ma_preset = str(payload.get("ma_preset", "trend"))
+        if ma_preset not in MA_PRESETS:
+            raise ValueError("均线参数只能选择 trend、swing 或 agile")
+        results = [analyse_one(item, equity, now, ma_preset) for item in items]
         portfolio_limit = equity * 0.008
-        planned = sum(max(item.get("planned_risk") or 0, item.get("reaction_setup", {}).get("planned_risk") or 0) for item in results if item.get("status") == "ok")
+        planned = sum(max(item.get("planned_risk") or 0, item.get("reaction_setup", {}).get("planned_risk") or 0, item.get("ma_system", {}).get("setup", {}).get("planned_risk") or 0) for item in results if item.get("status") == "ok")
         output = {
             "generated_at": str(now), "account_equity": equity, "results": results,
             "portfolio": {"risk_limit_pct": 0.008, "risk_limit": portfolio_limit, "planned_risk": planned, "within_limit": planned <= portfolio_limit},
-            "method_note": "日线 → 60m → 15m；缠论/素论笔中枢为主干，AMA 与 MACD 六循环作过滤。新浪 JSONP 获取截至生成时已收盘 K 线，全部计算在当前浏览器本地完成；任一品种失败不影响其他品种，也不回退旧数据。",
-            "risk_note": "突破单 B 类单笔 0.20%，逆日线与支撑压力反应单均为 C 类 0.10%，组合模型风险上限 0.80%。组合汇总按每个品种两类票据的较高风险计算，同一品种不得叠加。每手风险含 2 个最小跳动成本预留；该预留不是实际费用承诺。本工具不自动下单。",
+            "method_note": "日线 → 60m → 15m；缠论/素论笔中枢为主干，AMA、三级别均线与 MACD 六循环作过滤。新浪 JSONP 获取截至生成时已收盘 K 线，全部计算在当前浏览器本地完成；任一品种失败不影响其他品种，也不回退旧数据。",
+            "risk_note": "突破单 B 类单笔 0.20%，逆日线、支撑压力反应单与逆日线均线单均为 C 类 0.10%，组合模型风险上限 0.80%。组合汇总按每个品种三类票据的最高风险计算，同一品种三类票据不得叠加。每手风险含 2 个最小跳动成本预留；该预留不是实际费用承诺。本工具不自动下单。",
         }
         for item in results:
             if item.get("status") == "ok":
