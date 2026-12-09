@@ -1497,6 +1497,290 @@ def enrich_trendlines(level: dict) -> None:
     }
 
 
+"""Higher-timeframe location + lower-timeframe central-zone divergence scan.
+
+This is a deterministic research checklist, not a reversal or win-rate claim.
+Both directions are always scanned. A conditional ticket exists only when
+location, a 15m central zone and the matching two-stroke MACD divergence all
+exist; a fresh closed-bar price trigger is still required before execution.
+"""
+
+import math
+from typing import Any
+
+
+POSITION_TOLERANCE_ATR = 0.5
+STOP_BUFFER_ATR = 0.25
+MIN_SPACE_R = 1.5
+RISK_PCT = 0.001
+
+
+def _round_tick(value: float | None, tick: float | None, mode: str = "nearest") -> float | None:
+    if value is None:
+        return None
+    if not tick:
+        return round(float(value), 6)
+    units = float(value) / tick
+    if mode == "up":
+        result = math.ceil(units - 1e-10)
+    elif mode == "down":
+        result = math.floor(units + 1e-10)
+    else:
+        result = round(units)
+    return round(result * tick, 6)
+
+
+def _points(level: dict, kind: str) -> list[dict]:
+    points = [point for point in level.get("chart", {}).get("fractals", []) if point.get("kind") == kind]
+    return sorted(points, key=lambda point: int(point.get("i", 0)))
+
+
+def _number(value: Any) -> float | None:
+    try:
+        result = float(value)
+        return result if math.isfinite(result) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _position_pool(direction: str, levels: dict[str, dict], tolerance: float) -> list[dict]:
+    """Collect valid daily/60m locations and rank by distance, never by story."""
+    execution = levels["15m"]
+    close = _number(execution.get("last_close"))
+    if close is None:
+        return []
+    pool: list[dict] = []
+    for timeframe, label in (("day", "日线"), ("60m", "60m")):
+        level = levels[timeframe]
+        horizontal_key = "support" if direction == "long" else "resistance"
+        horizontal = _number(level.get(horizontal_key))
+        if horizontal is not None:
+            pool.append({
+                "price": horizontal, "timeframe": timeframe, "kind": "水平位置",
+                "source": f"{label}近 30 根{'支撑' if direction == 'long' else '压力'}",
+                "detail": "本级别近 30 根已完成 K 线的水平边界；只是位置，不预测反转。",
+                "distance_atr": abs(close - horizontal) / tolerance * POSITION_TOLERANCE_ATR if tolerance > 0 else None,
+            })
+        zone = level.get("zone")
+        if isinstance(zone, (list, tuple)) and len(zone) == 2:
+            low, high = _number(zone[0]), _number(zone[1])
+            boundary = low if direction == "long" else high
+            if boundary is not None:
+                pool.append({
+                    "price": boundary, "timeframe": timeframe, "kind": "中枢边界",
+                    "source": f"{label}中枢{'下沿' if direction == 'long' else '上沿'}",
+                    "detail": f"{label}当前三笔重叠中枢 {low}–{high}，取靠近价格的一侧作为反应位置。",
+                    "distance_atr": abs(close - boundary) / tolerance * POSITION_TOLERANCE_ATR if tolerance > 0 else None,
+                })
+        wanted_kind = "rising" if direction == "long" else "falling"
+        broken_text = "位于支撑线下方" if direction == "long" else "位于压力线上方"
+        for line in level.get("trendlines", []):
+            if line.get("kind") != wanted_kind or broken_text in str(line.get("break_state", "")):
+                continue
+            price = _number(line.get("current"))
+            if price is None:
+                continue
+            pool.append({
+                "price": price, "timeframe": timeframe, "kind": "趋势线",
+                "source": f"{label}{'上升支撑线' if direction == 'long' else '下降压力线'}",
+                "detail": f"{line.get('status', '候选')}，{line.get('touches', 0)} 个锚点/触点；{line.get('break_state', '状态未知')}。",
+                "distance_atr": abs(close - price) / tolerance * POSITION_TOLERANCE_ATR if tolerance > 0 else None,
+            })
+    # A location far on the wrong side is not a valid reaction location.
+    if direction == "long":
+        pool = [item for item in pool if item["price"] <= close + tolerance]
+    else:
+        pool = [item for item in pool if item["price"] >= close - tolerance]
+    return sorted(pool, key=lambda item: (item["distance_atr"], 0 if item["timeframe"] == "day" else 1))
+
+
+def _trigger(direction: str, execution: dict) -> dict:
+    bars = execution.get("chart", {}).get("bars", [])
+    close = _number(execution.get("last_close"))
+    previous_close = _number(bars[-2].get("c")) if len(bars) >= 2 else None
+    trigger_kind = "top" if direction == "long" else "bottom"
+    stop_kind = "bottom" if direction == "long" else "top"
+    trigger_points = _points(execution, trigger_kind)
+    stop_points = _points(execution, stop_kind)
+    entry = _number(trigger_points[-1].get("price")) if trigger_points else None
+    structure_stop = _number(stop_points[-1].get("price")) if stop_points else None
+    fresh = False
+    state = "分型不足，暂不定义触发价"
+    if entry is not None and close is not None:
+        if direction == "long":
+            fresh = previous_close is not None and previous_close <= entry < close
+            state = "最新 15m 收盘刚上破最近确认顶分型" if fresh else "价格已在触发价上方，但非本根新突破；不追价，等回抽" if close > entry else "等待 15m 收盘上破最近确认顶分型"
+        else:
+            fresh = previous_close is not None and previous_close >= entry > close
+            state = "最新 15m 收盘刚下破最近确认底分型" if fresh else "价格已在触发价下方，但非本根新突破；不追价，等反抽" if close < entry else "等待 15m 收盘下破最近确认底分型"
+    return {
+        "entry_raw": entry, "structure_stop_raw": structure_stop, "triggered": fresh,
+        "state": state, "trigger_time": str(execution.get("cutoff", "")),
+        "trigger_fractal_index": int(trigger_points[-1]["i"]) if trigger_points else None,
+        "stop_fractal_index": int(stop_points[-1]["i"]) if stop_points else None,
+    }
+
+
+def _target(direction: str, entry: float | None, levels: dict[str, dict]) -> tuple[float | None, str]:
+    if entry is None:
+        return None, ""
+    targets: list[tuple[float, str]] = []
+    key = "resistance" if direction == "long" else "support"
+    for timeframe, label in (("15m", "15m"), ("60m", "60m"), ("day", "日线")):
+        level = levels[timeframe]
+        value = _number(level.get(key))
+        if value is not None:
+            targets.append((value, f"{label}近 30 根{'压力' if direction == 'long' else '支撑'}"))
+        zone = level.get("zone")
+        if isinstance(zone, (list, tuple)) and len(zone) == 2:
+            boundary = _number(zone[1] if direction == "long" else zone[0])
+            if boundary is not None:
+                targets.append((boundary, f"{label}中枢{'上沿' if direction == 'long' else '下沿'}"))
+    valid = [item for item in targets if item[0] > entry if direction == "long"] if direction == "long" else [item for item in targets if item[0] < entry]
+    if not valid:
+        return None, ""
+    return (min(valid, key=lambda item: item[0]) if direction == "long" else max(valid, key=lambda item: item[0]))
+
+
+def _scan_direction(direction: str, levels: dict[str, dict], equity: float, spec: dict, requested: str) -> dict:
+    execution = levels["15m"]
+    close = _number(execution.get("last_close"))
+    atr = _number(execution.get("atr"))
+    tolerance = atr * POSITION_TOLERANCE_ATR if atr is not None and atr > 0 else 0.0
+    pool = _position_pool(direction, levels, tolerance) if tolerance > 0 and close is not None else []
+    nearby = [item for item in pool if item["distance_atr"] <= POSITION_TOLERANCE_ATR + 1e-9]
+    nearest = nearby[0] if nearby else pool[0] if pool else None
+    position_ok = bool(nearby)
+    position_detail = "；".join(f"{item['source']} {item['price']:g}（距现价 {item['distance_atr']:.2f}×ATR15）" for item in nearby)
+    if not position_ok:
+        position_detail = f"最近可见位置为{nearest['source']} {nearest['price']:g}，距现价 {nearest['distance_atr']:.2f}×ATR15，超过 0.50 容忍区。" if nearest else "日线与 60m 没有可用的同向支撑/压力、中枢边界或未失效趋势线。"
+
+    zone = execution.get("zone")
+    zone_ok = isinstance(zone, (list, tuple)) and len(zone) == 2 and _number(zone[0]) is not None and _number(zone[1]) is not None
+    zone_detail = f"15m 当前三笔重叠中枢 {zone[0]}–{zone[1]}；仍须确认当前背驰段与该结构对应。" if zone_ok else "15m 当前没有三笔重叠中枢，不能把普通 MACD 背离冒充中枢背驰。"
+
+    expected = "底背驰候选" if direction == "long" else "顶背驰候选"
+    divergence = str(execution.get("indicator_numbers", {}).get("divergence", "无"))
+    divergence_ok = divergence == expected
+    divergence_detail = str(execution.get("macd_detail", {}).get("divergence", "")) or f"当前状态：{divergence}。"
+    if not divergence_ok:
+        continuous = str(execution.get("macd_detail", {}).get("continuous_divergence", ""))
+        divergence_detail = f"需要“{expected}”，当前为“{divergence}”。{continuous + '；' if continuous else ''}持续背离或单根柱体缩短不计入本模块。"
+
+    trigger = _trigger(direction, execution)
+    structural_ready = position_ok and zone_ok and divergence_ok
+    missing = []
+    if not position_ok:
+        missing.append("大级别位置未进入 0.50×ATR15 容忍区")
+    if not zone_ok:
+        missing.append("15m 三笔重叠中枢缺失")
+    if not divergence_ok:
+        missing.append(f"15m {expected}缺失")
+    if structural_ready and not trigger["triggered"]:
+        missing.append("最新 15m 收盘尚未形成新的反向价格触发")
+
+    entry = stop = target = structure_stop = None
+    target_source = ""
+    space_r = per_lot = planned_risk = None
+    max_lots = None
+    invalidated = False
+    risk_budget = equity * RISK_PCT
+    tick, multiplier = spec.get("tick"), spec.get("multiplier")
+    if structural_ready:
+        raw_entry = trigger["entry_raw"]
+        structure_stop = trigger["structure_stop_raw"]
+        buffer_value = atr * STOP_BUFFER_ATR if atr is not None else None
+        if raw_entry is not None and structure_stop is not None and buffer_value is not None:
+            raw_stop = structure_stop - buffer_value if direction == "long" else structure_stop + buffer_value
+            entry = _round_tick(raw_entry, tick, "up" if direction == "long" else "down")
+            stop = _round_tick(raw_stop, tick, "down" if direction == "long" else "up")
+            target, target_source = _target(direction, entry, levels)
+            target = _round_tick(target, tick, "nearest")
+            risk = abs(entry - stop) if entry is not None and stop is not None else 0.0
+            space_r = abs(target - entry) / risk if target is not None and entry is not None and risk > 0 else None
+            if close is not None and stop is not None:
+                invalidated = close < stop if direction == "long" else close > stop
+            if risk > 0 and multiplier and tick:
+                per_lot = risk * multiplier + 2 * tick * multiplier
+                max_lots = math.floor(risk_budget / per_lot) if per_lot > 0 else 0
+                if invalidated or space_r is None or space_r < MIN_SPACE_R:
+                    max_lots = 0
+                planned_risk = max_lots * per_lot
+            elif max_lots is not None:
+                max_lots = 0
+
+    ticket_valid = structural_ready and entry is not None and stop is not None and not invalidated and space_r is not None and space_r >= MIN_SPACE_R
+    if not position_ok:
+        stage = "位置观察"
+    elif not structural_ready:
+        stage = "结构候选"
+    elif trigger["triggered"]:
+        stage = "价格触发已出现"
+    else:
+        stage = "等待触发"
+
+    reasons = list(missing)
+    if structural_ready and not ticket_valid:
+        if invalidated:
+            reasons.append("当前收盘已越过结构极值外 0.25×ATR15 的失效位，票据取消")
+        if space_r is None or space_r < MIN_SPACE_R:
+            reasons.append("对面结构目标缺失或空间不足 1.5R，条件手数固定为 0")
+    if structural_ready and not multiplier:
+        reasons.append("该品种合约乘数或最小跳动未核验，不输出手数")
+
+    evidence = [
+        {"key": "position", "title": "① 大级别位置", "passed": position_ok, "detail": position_detail},
+        {"key": "zone", "title": "② 15m 中枢", "passed": zone_ok, "detail": zone_detail},
+        {"key": "divergence", "title": "③ 同向段背驰", "passed": divergence_ok, "detail": divergence_detail},
+        {"key": "trigger", "title": "④ 15m 价格触发", "passed": trigger["triggered"], "detail": trigger["state"] if structural_ready else "前三项未齐，价格触发不能单独补救。"},
+    ]
+    return {
+        "direction": direction, "label": "做多" if direction == "long" else "做空",
+        "matches_requested": requested == "auto" or requested == direction,
+        "stage": stage, "structural_ready": structural_ready, "triggered": trigger["triggered"],
+        "ticket_valid": ticket_valid, "missing": missing, "reason": "；".join(reasons),
+        "evidence": evidence, "nearby_positions": nearby, "nearest_position": nearest,
+        "zone": list(zone) if zone_ok else None, "divergence": divergence,
+        "entry": entry, "structure_stop": structure_stop, "stop": stop,
+        "atr_buffer": atr * STOP_BUFFER_ATR if atr is not None else None,
+        "target": target, "target_source": target_source, "space_r": space_r,
+        "risk_pct": RISK_PCT, "risk_budget": risk_budget, "per_lot_risk": per_lot,
+        "max_lots": max_lots, "planned_risk": planned_risk,
+        "trigger_state": trigger["state"], "trigger_time": trigger["trigger_time"],
+        "conditions": [
+            f"日线/60m 位置距 15m 收盘不超过 0.50×ATR15；当前{'已到位置' if position_ok else '未到位置'}。",
+            f"15m 必须同时存在三笔重叠中枢与{expected}；连续背离、单根柱缩短或其他方向背驰均不算。",
+            "前三项齐全后，仍等最新 15m 收盘突破最近反向分型；早已越过触发价不追，改等回抽/反抽。",
+            "止损取背驰结构极值外 0.25×ATR15，第一目标取最近对面结构；不足 1.5R 或结构已失效则 0 手。",
+        ],
+    }
+
+
+def build_confluence(levels: dict[str, dict], equity: float, spec: dict, requested: str = "auto") -> dict:
+    directions = {direction: _scan_direction(direction, levels, equity, spec, requested) for direction in ("long", "short")}
+    structural_count = sum(1 for item in directions.values() if item["structural_ready"])
+    trigger_count = sum(1 for item in directions.values() if item["triggered"] and item["structural_ready"])
+    return {
+        "directions": directions, "structural_count": structural_count, "trigger_count": trigger_count,
+        "position_tolerance_atr": POSITION_TOLERANCE_ATR, "stop_buffer_atr": STOP_BUFFER_ATR,
+        "min_space_r": MIN_SPACE_R, "risk_pct": RISK_PCT,
+        "summary": f"多头：{directions['long']['stage']}；空头：{directions['short']['stage']}。完整结构 {structural_count} 个，最新 K 线新触发 {trigger_count} 个；均不等于已成交。",
+        "method_note": "大级别只使用日线/60m 水平支撑压力、当前中枢边界和未失效趋势线；小级别固定 15m。背驰沿用原引擎同向两笔价格延伸而 MACD 对应柱面积缩小的精确定义。0.50×ATR15 是位置容差，0.25×ATR15 是结构外止损缓冲，都是本系统的可复算规则，不是市场定律。",
+        "management": [
+            "本模式属于早期反转/战术试错，无论用户选择什么方向都固定 C 类 0.10% 风险；与 A/B/C 其他票据只选其一，不叠加。",
+            "只有最新已收盘 15m K 线刚突破反向分型才算新触发；若只是仍站在旧触发价之外，等待回抽/反抽，不用市价追入。",
+            "到 1R 且 15m 收盘仍沿交易方向，减仓约 1/3；只有形成新的同向 15m 结构后才把止损移到新结构外 0.25×ATR15。",
+            "到 2R 再减约 1/3；余仓以新 60m 结构跟踪。多单止损只上移、空单只下移，ATR 增大也不能放宽原风险。",
+            "大级别边界被反向收盘突破、15m 中枢回驰推翻原离开，或结构止损被触及，均取消/退出；不摊平、不把背驰当成必然反转。",
+        ],
+    }
+
+
+def confluence_planned_risk(item: dict) -> float:
+    directions = item.get("confluence_system", {}).get("directions", {})
+    return max((float(setup.get("planned_risk") or 0) for setup in directions.values()), default=0.0)
+
+
 ENDPOINTS = {
     "day": "getDailyKLine?symbol={symbol}",
     "60m": "getFewMinLine?symbol={symbol}&type=60",
@@ -1815,6 +2099,7 @@ def analyse_one(item: dict, equity: float, now: pd.Timestamp, ma_preset: str = "
         elif direction != "wait":
             sizing_note = "结构价格不足，或该品种尚未核验合约乘数/最小跳动；只输出技术研究，不生成手数。"
         reaction = build_reaction(direction, levels, equity, spec)
+        confluence = build_confluence(levels, equity, spec, requested)
         options = build_options_macd({"levels": [levels[tf] for tf in ("day", "60m", "15m")]})
         ma_system = build_ma_system(direction, levels, equity, spec, risk_pct, ma_preset)
         return {
@@ -1828,7 +2113,8 @@ def analyse_one(item: dict, equity: float, now: pd.Timestamp, ma_preset: str = "
             "planned_risk": planned_risk, "sizing_note": sizing_note,
             "levels": [levels[tf] for tf in ("day", "60m", "15m")], "options_macd": options,
             "ma_system": ma_system,
-            "setup": setup, "reaction_setup": reaction, "ranges": ranges, "dropped_forming_bars": dropped,
+            "setup": setup, "reaction_setup": reaction, "confluence_system": confluence,
+            "ranges": ranges, "dropped_forming_bars": dropped,
             "source": "新浪财经期货主连公开 K 线", "source_urls": urls,
         }
     except Exception as exc:  # isolate failures by instrument
@@ -1889,12 +2175,12 @@ def browser_analyse(payload_json: str, market_json: str, now_iso: str) -> str:
             raise ValueError("均线参数只能选择 trend、swing 或 agile")
         results = [analyse_one(item, equity, now, ma_preset) for item in items]
         portfolio_limit = equity * 0.008
-        planned = sum(max(item.get("planned_risk") or 0, item.get("reaction_setup", {}).get("planned_risk") or 0, item.get("ma_system", {}).get("setup", {}).get("planned_risk") or 0) for item in results if item.get("status") == "ok")
+        planned = sum(max(item.get("planned_risk") or 0, item.get("reaction_setup", {}).get("planned_risk") or 0, item.get("ma_system", {}).get("setup", {}).get("planned_risk") or 0, confluence_planned_risk(item)) for item in results if item.get("status") == "ok")
         output = {
             "generated_at": str(now), "account_equity": equity, "results": results,
             "portfolio": {"risk_limit_pct": 0.008, "risk_limit": portfolio_limit, "planned_risk": planned, "within_limit": planned <= portfolio_limit},
             "method_note": "日线 → 60m → 15m；缠论/素论笔中枢为主干，AMA、三级别均线与 MACD 六循环作过滤。新浪 JSONP 获取截至生成时已收盘 K 线，全部计算在当前浏览器本地完成；任一品种失败不影响其他品种，也不回退旧数据。",
-            "risk_note": "突破单 B 类单笔 0.20%，逆日线、支撑压力反应单与逆日线均线单均为 C 类 0.10%，组合模型风险上限 0.80%。组合汇总按每个品种三类票据的最高风险计算，同一品种三类票据不得叠加。每手风险含 2 个最小跳动成本预留；该预留不是实际费用承诺。本工具不自动下单。",
+            "risk_note": "突破单 B 类单笔 0.20%，逆日线、支撑压力反应单、大小级别中枢背驰组合与逆日线均线单均为 C 类 0.10%，组合模型风险上限 0.80%。组合汇总按每个品种四类票据的最高风险计算，同一品种四类票据不得叠加。每手风险含 2 个最小跳动成本预留；该预留不是实际费用承诺。本工具不自动下单。",
         }
         for item in results:
             if item.get("status") == "ok":
