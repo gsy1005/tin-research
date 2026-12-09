@@ -1,0 +1,1147 @@
+{
+  "generated_at": "2026-10-29T19:32:42",
+  "source": "通达信本地盘后快照；只批量刷新期货 L8 主连；本流程不调用 VVTR",
+  "profiles": {
+    "day_2h_30m_5m": {
+      "name": "日线 → 2H → 30m → 5m",
+      "levels": [
+        "day",
+        "120m",
+        "30m",
+        "5m"
+      ]
+    },
+    "day_1h_15m_3m": {
+      "name": "日线 → 1H → 15m → 3m",
+      "levels": [
+        "day",
+        "60m",
+        "15m",
+        "3m"
+      ]
+    }
+  },
+  "snapshots": [
+    {
+      "key": "28_SFL8__day_1h_15m_3m",
+      "symbol": "28#SFL8",
+      "profile": "日线 → 1H → 15m → 3m",
+      "profile_key": "day_1h_15m_3m",
+      "cutoff": "2026-10-29 14:59:00",
+      "close": 5842.0,
+      "regime": "震荡结构，等待方向选择",
+      "operation": "观望：大级别未同向"
+    },
+    {
+      "key": "29_JML8__day_1h_15m_3m",
+      "symbol": "29#JML8",
+      "profile": "日线 → 1H → 15m → 3m",
+      "profile_key": "day_1h_15m_3m",
+      "cutoff": "2026-10-29 14:59:00",
+      "close": 1427.5,
+      "regime": "下跌趋势背景下：底分型已确认，上一段下跌笔结束；新上升笔正在形成（尚未出现确认顶分型）",
+      "operation": "观望：大级别未同向"
+    },
+    {
+      "key": "29_JML8__day_2h_30m_5m",
+      "symbol": "29#JML8",
+      "profile": "日线 → 2H → 30m → 5m",
+      "profile_key": "day_2h_30m_5m",
+      "cutoff": "2026-10-29 15:00:00",
+      "close": 1427.5,
+      "regime": "震荡结构，等待方向选择",
+      "operation": "观望：大级别未同向"
+    },
+    {
+      "key": "30_AGL8__day_1h_15m_3m",
+      "symbol": "30#AGL8",
+      "profile": "日线 → 1H → 15m → 3m",
+      "profile_key": "day_1h_15m_3m",
+      "cutoff": "2026-10-29 14:59:00",
+      "close": 12685.001,
+      "regime": "下降趋势背景下，最近反弹上升笔已完成；等待新的下跌笔确认",
+      "operation": "等待入场级别触发"
+    },
+    {
+      "key": "30_AGL8__day_2h_30m_5m",
+      "symbol": "30#AGL8",
+      "profile": "日线 → 2H → 30m → 5m",
+      "profile_key": "day_2h_30m_5m",
+      "cutoff": "2026-10-29 15:00:00",
+      "close": 12682.001,
+      "regime": "下跌趋势背景下：底分型已确认，上一段下跌笔结束；新上升笔正在形成（尚未出现确认顶分型）",
+      "operation": "等待入场级别触发"
+    },
+    {
+      "key": "30_AUL8__day_1h_15m_3m",
+      "symbol": "30#AUL8",
+      "profile": "日线 → 1H → 15m → 3m",
+      "profile_key": "day_1h_15m_3m",
+      "cutoff": "2026-10-29 14:59:00",
+      "close": 867.18,
+      "regime": "下跌趋势背景下：底分型已确认，上一段下跌笔结束；新上升笔正在形成（尚未出现确认顶分型）",
+      "operation": "等待入场级别触发"
+    },
+    {
+      "key": "30_AUL8__day_2h_30m_5m",
+      "symbol": "30#AUL8",
+      "profile": "日线 → 2H → 30m → 5m",
+      "profile_key": "day_2h_30m_5m",
+      "cutoff": "2026-10-29 15:00:00",
+      "close": 867.26,
+      "regime": "下跌趋势背景下：底分型已确认，上一段下跌笔结束；新上升笔正在形成（尚未出现确认顶分型）",
+      "operation": "等待入场级别触发"
+    },
+    {
+      "key": "30_CUL8__day_1h_15m_3m",
+      "symbol": "30#CUL8",
+      "profile": "日线 → 1H → 15m → 3m",
+      "profile_key": "day_1h_15m_3m",
+      "cutoff": "2026-10-29 14:59:00",
+      "close": 108660.0,
+      "regime": "下降趋势背景下，最近反弹上升笔已完成；等待新的下跌笔确认",
+      "operation": "观望：大级别未同向"
+    },
+    {
+      "key": "30_CUL8__day_2h_30m_5m",
+      "symbol": "30#CUL8",
+      "profile": "日线 → 2H → 30m → 5m",
+      "profile_key": "day_2h_30m_5m",
+      "cutoff": "2026-10-29 15:00:00",
+      "close": 108660.0,
+      "regime": "下跌趋势背景下：底分型已确认，上一段下跌笔结束；新上升笔正在形成（尚未出现确认顶分型）",
+      "operation": "观望：大级别未同向"
+    },
+    {
+      "key": "30_SNL8__day_1h_15m_3m",
+      "symbol": "30#SNL8",
+      "profile": "日线 → 1H → 15m → 3m",
+      "profile_key": "day_1h_15m_3m",
+      "cutoff": "2026-10-29 14:59:00",
+      "close": 379169.9688,
+      "regime": "下跌趋势背景下：底分型已确认，上一段下跌笔结束；新上升笔正在形成（尚未出现确认顶分型）",
+      "operation": "观望：大级别未同向"
+    },
+    {
+      "key": "30_SNL8__day_2h_30m_5m",
+      "symbol": "30#SNL8",
+      "profile": "日线 → 2H → 30m → 5m",
+      "profile_key": "day_2h_30m_5m",
+      "cutoff": "2026-10-29 15:00:00",
+      "close": 379620.0,
+      "regime": "下跌趋势背景下：底分型已确认，上一段下跌笔结束；新上升笔正在形成（尚未出现确认顶分型）",
+      "operation": "等待入场级别触发"
+    },
+    {
+      "key": "47_ICL8__day_1h_15m_3m",
+      "symbol": "47#ICL8",
+      "profile": "日线 → 1H → 15m → 3m",
+      "profile_key": "day_1h_15m_3m",
+      "cutoff": "2026-10-29 14:59:00",
+      "close": 6380.0,
+      "regime": "下降趋势背景下，最近反弹上升笔已完成；等待新的下跌笔确认",
+      "operation": "等待入场级别触发"
+    },
+    {
+      "key": "47_IHL8__day_1h_15m_3m",
+      "symbol": "47#IHL8",
+      "profile": "日线 → 1H → 15m → 3m",
+      "profile_key": "day_1h_15m_3m",
+      "cutoff": "2026-10-29 14:59:00",
+      "close": 2714.2,
+      "regime": "震荡结构，等待方向选择",
+      "operation": "等待入场级别触发"
+    },
+    {
+      "key": "47_IML8__day_1h_15m_3m",
+      "symbol": "47#IML8",
+      "profile": "日线 → 1H → 15m → 3m",
+      "profile_key": "day_1h_15m_3m",
+      "cutoff": "2026-10-29 14:59:00",
+      "close": 6310.3999,
+      "regime": "下跌趋势背景下：底分型已确认，上一段下跌笔结束；新上升笔正在形成（尚未出现确认顶分型）",
+      "operation": "等待入场级别触发"
+    },
+    {
+      "key": "66_LCL8__day_1h_15m_3m",
+      "symbol": "66#LCL8",
+      "profile": "日线 → 1H → 15m → 3m",
+      "profile_key": "day_1h_15m_3m",
+      "cutoff": "2026-10-29 14:59:00",
+      "close": 88580.0,
+      "regime": "下跌趋势背景下：底分型已确认，上一段下跌笔结束；新上升笔正在形成（尚未出现确认顶分型）",
+      "operation": "等待入场级别触发"
+    },
+    {
+      "key": "66_PSL8__day_1h_15m_3m",
+      "symbol": "66#PSL8",
+      "profile": "日线 → 1H → 15m → 3m",
+      "profile_key": "day_1h_15m_3m",
+      "cutoff": "2026-10-29 14:59:00",
+      "close": 35875.0,
+      "regime": "下跌趋势背景下：底分型已确认，上一段下跌笔结束；新上升笔正在形成（尚未出现确认顶分型）",
+      "operation": "观望：大级别未同向"
+    },
+    {
+      "key": "66_SIL8__day_1h_15m_3m",
+      "symbol": "66#SIL8",
+      "profile": "日线 → 1H → 15m → 3m",
+      "profile_key": "day_1h_15m_3m",
+      "cutoff": "2026-10-29 14:59:00",
+      "close": 8750.001,
+      "regime": "震荡结构，等待方向选择",
+      "operation": "观望：大级别未同向"
+    }
+  ],
+  "inventory": [
+    {
+      "symbol": "12#A_IXIC",
+      "ready_2h": true,
+      "ready_1h": true,
+      "aligned_2h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-28 00:00:00",
+        "minute_latest": "2026-10-28 23:55:00"
+      },
+      "aligned_1h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-28 00:00:00",
+        "minute_latest": "2026-10-28 23:59:00"
+      },
+      "latest": "2026-10-28 23:59:00",
+      "freshness": "非实时/数据未刷新",
+      "files": {}
+    },
+    {
+      "symbol": "12#A_SOX",
+      "ready_2h": false,
+      "ready_1h": false,
+      "aligned_2h": {
+        "aligned": false,
+        "reason": "日线 2026-10-28，分钟线仍为 2026-08-05",
+        "day_latest": "2026-10-28 00:00:00",
+        "minute_latest": "2026-08-05 23:55:00"
+      },
+      "aligned_1h": {
+        "aligned": false,
+        "reason": "日线 2026-10-28，分钟线仍为 2026-08-05",
+        "day_latest": "2026-10-28 00:00:00",
+        "minute_latest": "2026-08-05 23:59:00"
+      },
+      "latest": "2026-10-28 00:00:00",
+      "freshness": "非实时/数据未刷新",
+      "files": {}
+    },
+    {
+      "symbol": "28#CJ2701",
+      "ready_2h": false,
+      "ready_1h": false,
+      "aligned_2h": {
+        "aligned": false,
+        "reason": "日线 2026-10-29，分钟线仍为 2026-08-06",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-08-06 15:00:00"
+      },
+      "aligned_1h": {
+        "aligned": false,
+        "reason": "日线 2026-10-29，分钟线仍为 2026-08-06",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-08-06 15:00:00"
+      },
+      "latest": "2026-10-29 00:00:00",
+      "freshness": "非实时/数据未刷新",
+      "files": {}
+    },
+    {
+      "symbol": "28#FG2609",
+      "ready_2h": true,
+      "ready_1h": true,
+      "aligned_2h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-08-06 00:00:00",
+        "minute_latest": "2026-08-06 23:00:00"
+      },
+      "aligned_1h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-08-06 00:00:00",
+        "minute_latest": "2026-08-06 23:00:00"
+      },
+      "latest": "2026-08-06 23:00:00",
+      "freshness": "非实时/数据未刷新",
+      "files": {}
+    },
+    {
+      "symbol": "28#SFL8",
+      "ready_2h": false,
+      "ready_1h": true,
+      "aligned_2h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "aligned_1h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "latest": "2026-10-29 15:00:00",
+      "freshness": "盘后数据已更新（非实时）",
+      "files": {}
+    },
+    {
+      "symbol": "29#JDL8",
+      "ready_2h": false,
+      "ready_1h": false,
+      "aligned_2h": {
+        "aligned": false,
+        "reason": "日线 2026-10-29，分钟线仍为 2026-08-06",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-08-06 15:00:00"
+      },
+      "aligned_1h": {
+        "aligned": false,
+        "reason": "日线 2026-10-29，分钟线仍为 2026-08-06",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-08-06 15:00:00"
+      },
+      "latest": "2026-10-29 00:00:00",
+      "freshness": "非实时/数据未刷新",
+      "files": {}
+    },
+    {
+      "symbol": "29#JM2609",
+      "ready_2h": false,
+      "ready_1h": false,
+      "aligned_2h": {
+        "aligned": false,
+        "reason": "缺少日线或 5m 文件",
+        "day_latest": null,
+        "minute_latest": null
+      },
+      "aligned_1h": {
+        "aligned": false,
+        "reason": "缺少日线或 1m 文件",
+        "day_latest": null,
+        "minute_latest": null
+      },
+      "latest": "2026-08-06 00:00:00",
+      "freshness": "非实时/数据未刷新",
+      "files": {}
+    },
+    {
+      "symbol": "29#JML8",
+      "ready_2h": true,
+      "ready_1h": true,
+      "aligned_2h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "aligned_1h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "latest": "2026-10-29 15:00:00",
+      "freshness": "盘后数据已更新（非实时）",
+      "files": {}
+    },
+    {
+      "symbol": "29#LHL8",
+      "ready_2h": false,
+      "ready_1h": false,
+      "aligned_2h": {
+        "aligned": false,
+        "reason": "日线 2026-10-29，分钟线仍为 2026-08-06",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-08-06 15:00:00"
+      },
+      "aligned_1h": {
+        "aligned": false,
+        "reason": "日线 2026-10-29，分钟线仍为 2026-08-06",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-08-06 15:00:00"
+      },
+      "latest": "2026-10-29 00:00:00",
+      "freshness": "非实时/数据未刷新",
+      "files": {}
+    },
+    {
+      "symbol": "30#AG2609",
+      "ready_2h": true,
+      "ready_1h": true,
+      "aligned_2h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-08-06 00:00:00",
+        "minute_latest": "2026-08-06 23:55:00"
+      },
+      "aligned_1h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-08-06 00:00:00",
+        "minute_latest": "2026-08-06 23:59:00"
+      },
+      "latest": "2026-08-06 23:59:00",
+      "freshness": "非实时/数据未刷新",
+      "files": {}
+    },
+    {
+      "symbol": "30#AGL8",
+      "ready_2h": true,
+      "ready_1h": true,
+      "aligned_2h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "aligned_1h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "latest": "2026-10-29 15:00:00",
+      "freshness": "盘后数据已更新（非实时）",
+      "files": {}
+    },
+    {
+      "symbol": "30#AO2609",
+      "ready_2h": true,
+      "ready_1h": true,
+      "aligned_2h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-08-06 00:00:00",
+        "minute_latest": "2026-08-06 23:55:00"
+      },
+      "aligned_1h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-08-06 00:00:00",
+        "minute_latest": "2026-08-06 23:59:00"
+      },
+      "latest": "2026-08-06 23:59:00",
+      "freshness": "非实时/数据未刷新",
+      "files": {}
+    },
+    {
+      "symbol": "30#AUL8",
+      "ready_2h": true,
+      "ready_1h": true,
+      "aligned_2h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "aligned_1h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "latest": "2026-10-29 15:00:00",
+      "freshness": "盘后数据已更新（非实时）",
+      "files": {}
+    },
+    {
+      "symbol": "30#CUL8",
+      "ready_2h": true,
+      "ready_1h": true,
+      "aligned_2h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "aligned_1h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "latest": "2026-10-29 15:00:00",
+      "freshness": "盘后数据已更新（非实时）",
+      "files": {}
+    },
+    {
+      "symbol": "30#SC2609",
+      "ready_2h": true,
+      "ready_1h": true,
+      "aligned_2h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-08-06 00:00:00",
+        "minute_latest": "2026-08-06 23:55:00"
+      },
+      "aligned_1h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-08-06 00:00:00",
+        "minute_latest": "2026-08-06 23:59:00"
+      },
+      "latest": "2026-08-06 23:59:00",
+      "freshness": "非实时/数据未刷新",
+      "files": {}
+    },
+    {
+      "symbol": "30#SCL8",
+      "ready_2h": false,
+      "ready_1h": false,
+      "aligned_2h": {
+        "aligned": false,
+        "reason": "缺少日线或 5m 文件",
+        "day_latest": null,
+        "minute_latest": null
+      },
+      "aligned_1h": {
+        "aligned": false,
+        "reason": "缺少日线或 1m 文件",
+        "day_latest": null,
+        "minute_latest": null
+      },
+      "latest": "2026-10-29 15:00:00",
+      "freshness": "盘后数据已更新（非实时）",
+      "files": {}
+    },
+    {
+      "symbol": "30#SN2608",
+      "ready_2h": true,
+      "ready_1h": true,
+      "aligned_2h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-08-06 00:00:00",
+        "minute_latest": "2026-08-06 23:50:00"
+      },
+      "aligned_1h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-08-06 00:00:00",
+        "minute_latest": "2026-08-06 23:56:00"
+      },
+      "latest": "2026-08-06 23:56:00",
+      "freshness": "非实时/数据未刷新",
+      "files": {}
+    },
+    {
+      "symbol": "30#SN2609",
+      "ready_2h": true,
+      "ready_1h": true,
+      "aligned_2h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-08-06 00:00:00",
+        "minute_latest": "2026-08-06 23:55:00"
+      },
+      "aligned_1h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-08-06 00:00:00",
+        "minute_latest": "2026-08-06 23:59:00"
+      },
+      "latest": "2026-08-06 23:59:00",
+      "freshness": "非实时/数据未刷新",
+      "files": {}
+    },
+    {
+      "symbol": "30#SNL8",
+      "ready_2h": true,
+      "ready_1h": true,
+      "aligned_2h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "aligned_1h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "latest": "2026-10-29 15:00:00",
+      "freshness": "盘后数据已更新（非实时）",
+      "files": {}
+    },
+    {
+      "symbol": "42#IMCI",
+      "ready_2h": false,
+      "ready_1h": false,
+      "aligned_2h": {
+        "aligned": false,
+        "reason": "缺少日线或 5m 文件",
+        "day_latest": null,
+        "minute_latest": null
+      },
+      "aligned_1h": {
+        "aligned": false,
+        "reason": "缺少日线或 1m 文件",
+        "day_latest": null,
+        "minute_latest": null
+      },
+      "latest": "2026-10-29 00:00:00",
+      "freshness": "非实时/数据未刷新",
+      "files": {}
+    },
+    {
+      "symbol": "42#T001",
+      "ready_2h": false,
+      "ready_1h": false,
+      "aligned_2h": {
+        "aligned": false,
+        "reason": "缺少日线或 5m 文件",
+        "day_latest": null,
+        "minute_latest": null
+      },
+      "aligned_1h": {
+        "aligned": false,
+        "reason": "缺少日线或 1m 文件",
+        "day_latest": null,
+        "minute_latest": null
+      },
+      "latest": "2026-10-29 15:00:00",
+      "freshness": "盘后数据已更新（非实时）",
+      "files": {}
+    },
+    {
+      "symbol": "47#IC500",
+      "ready_2h": true,
+      "ready_1h": true,
+      "aligned_2h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "aligned_1h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "latest": "2026-10-29 15:00:00",
+      "freshness": "盘后数据已更新（非实时）",
+      "files": {}
+    },
+    {
+      "symbol": "47#ICL8",
+      "ready_2h": false,
+      "ready_1h": true,
+      "aligned_2h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "aligned_1h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "latest": "2026-10-29 15:00:00",
+      "freshness": "盘后数据已更新（非实时）",
+      "files": {},
+      "analysis_error": "2 小时 数据不足，至少需要 65 根完整 K 线"
+    },
+    {
+      "symbol": "47#IF300",
+      "ready_2h": false,
+      "ready_1h": false,
+      "aligned_2h": {
+        "aligned": false,
+        "reason": "缺少日线或 5m 文件",
+        "day_latest": null,
+        "minute_latest": null
+      },
+      "aligned_1h": {
+        "aligned": false,
+        "reason": "缺少日线或 1m 文件",
+        "day_latest": null,
+        "minute_latest": null
+      },
+      "latest": "2026-10-29 15:00:00",
+      "freshness": "盘后数据已更新（非实时）",
+      "files": {}
+    },
+    {
+      "symbol": "47#IFL8",
+      "ready_2h": false,
+      "ready_1h": false,
+      "aligned_2h": {
+        "aligned": false,
+        "reason": "缺少日线或 5m 文件",
+        "day_latest": null,
+        "minute_latest": null
+      },
+      "aligned_1h": {
+        "aligned": false,
+        "reason": "缺少日线或 1m 文件",
+        "day_latest": null,
+        "minute_latest": null
+      },
+      "latest": "2026-10-29 15:00:00",
+      "freshness": "盘后数据已更新（非实时）",
+      "files": {}
+    },
+    {
+      "symbol": "47#IH50",
+      "ready_2h": false,
+      "ready_1h": false,
+      "aligned_2h": {
+        "aligned": false,
+        "reason": "缺少日线或 5m 文件",
+        "day_latest": null,
+        "minute_latest": null
+      },
+      "aligned_1h": {
+        "aligned": false,
+        "reason": "缺少日线或 1m 文件",
+        "day_latest": null,
+        "minute_latest": null
+      },
+      "latest": "2026-10-29 15:00:00",
+      "freshness": "盘后数据已更新（非实时）",
+      "files": {}
+    },
+    {
+      "symbol": "47#IHL8",
+      "ready_2h": false,
+      "ready_1h": true,
+      "aligned_2h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "aligned_1h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "latest": "2026-10-29 15:00:00",
+      "freshness": "盘后数据已更新（非实时）",
+      "files": {},
+      "analysis_error": "2 小时 数据不足，至少需要 65 根完整 K 线"
+    },
+    {
+      "symbol": "47#IM1000",
+      "ready_2h": false,
+      "ready_1h": false,
+      "aligned_2h": {
+        "aligned": false,
+        "reason": "缺少日线或 5m 文件",
+        "day_latest": null,
+        "minute_latest": null
+      },
+      "aligned_1h": {
+        "aligned": false,
+        "reason": "缺少日线或 1m 文件",
+        "day_latest": null,
+        "minute_latest": null
+      },
+      "latest": "2026-10-29 15:00:00",
+      "freshness": "盘后数据已更新（非实时）",
+      "files": {}
+    },
+    {
+      "symbol": "47#IML8",
+      "ready_2h": false,
+      "ready_1h": true,
+      "aligned_2h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "aligned_1h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "latest": "2026-10-29 15:00:00",
+      "freshness": "盘后数据已更新（非实时）",
+      "files": {},
+      "analysis_error": "2 小时 数据不足，至少需要 65 根完整 K 线"
+    },
+    {
+      "symbol": "66#LC2609",
+      "ready_2h": false,
+      "ready_1h": true,
+      "aligned_2h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-08-06 00:00:00",
+        "minute_latest": "2026-08-06 15:00:00"
+      },
+      "aligned_1h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-08-06 00:00:00",
+        "minute_latest": "2026-08-06 15:00:00"
+      },
+      "latest": "2026-08-06 15:00:00",
+      "freshness": "非实时/数据未刷新",
+      "files": {}
+    },
+    {
+      "symbol": "66#LCL8",
+      "ready_2h": false,
+      "ready_1h": true,
+      "aligned_2h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "aligned_1h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "latest": "2026-10-29 15:00:00",
+      "freshness": "盘后数据已更新（非实时）",
+      "files": {}
+    },
+    {
+      "symbol": "66#PDL8",
+      "ready_2h": false,
+      "ready_1h": false,
+      "aligned_2h": {
+        "aligned": false,
+        "reason": "缺少日线或 5m 文件",
+        "day_latest": null,
+        "minute_latest": null
+      },
+      "aligned_1h": {
+        "aligned": false,
+        "reason": "缺少日线或 1m 文件",
+        "day_latest": null,
+        "minute_latest": null
+      },
+      "latest": "2026-08-06 15:00:00",
+      "freshness": "非实时/数据未刷新",
+      "files": {}
+    },
+    {
+      "symbol": "66#PS2609",
+      "ready_2h": false,
+      "ready_1h": true,
+      "aligned_2h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-08-06 00:00:00",
+        "minute_latest": "2026-08-06 15:00:00"
+      },
+      "aligned_1h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-08-06 00:00:00",
+        "minute_latest": "2026-08-06 15:00:00"
+      },
+      "latest": "2026-08-06 15:00:00",
+      "freshness": "非实时/数据未刷新",
+      "files": {}
+    },
+    {
+      "symbol": "66#PSL8",
+      "ready_2h": false,
+      "ready_1h": true,
+      "aligned_2h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "aligned_1h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "latest": "2026-10-29 15:00:00",
+      "freshness": "盘后数据已更新（非实时）",
+      "files": {}
+    },
+    {
+      "symbol": "66#SI2609",
+      "ready_2h": false,
+      "ready_1h": true,
+      "aligned_2h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-08-06 00:00:00",
+        "minute_latest": "2026-08-06 15:00:00"
+      },
+      "aligned_1h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-08-06 00:00:00",
+        "minute_latest": "2026-08-06 15:00:00"
+      },
+      "latest": "2026-08-06 15:00:00",
+      "freshness": "非实时/数据未刷新",
+      "files": {}
+    },
+    {
+      "symbol": "66#SIL8",
+      "ready_2h": false,
+      "ready_1h": true,
+      "aligned_2h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "aligned_1h": {
+        "aligned": true,
+        "reason": "日线与分钟线日期一致",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-29 15:00:00"
+      },
+      "latest": "2026-10-29 15:00:00",
+      "freshness": "盘后数据已更新（非实时）",
+      "files": {}
+    },
+    {
+      "symbol": "74#SKHY",
+      "ready_2h": false,
+      "ready_1h": false,
+      "aligned_2h": {
+        "aligned": false,
+        "reason": "日线 2026-10-29，分钟线仍为 2026-10-28",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-28 23:55:00"
+      },
+      "aligned_1h": {
+        "aligned": false,
+        "reason": "日线 2026-10-29，分钟线仍为 2026-10-28",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-10-28 23:59:00"
+      },
+      "latest": "2026-10-29 00:00:00",
+      "freshness": "非实时/数据未刷新",
+      "files": {}
+    },
+    {
+      "symbol": "74#TSM",
+      "ready_2h": false,
+      "ready_1h": false,
+      "aligned_2h": {
+        "aligned": false,
+        "reason": "日线 2026-10-29，分钟线仍为 2026-08-05",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-08-05 23:55:00"
+      },
+      "aligned_1h": {
+        "aligned": false,
+        "reason": "日线 2026-10-29，分钟线仍为 2026-08-05",
+        "day_latest": "2026-10-29 00:00:00",
+        "minute_latest": "2026-08-05 23:59:00"
+      },
+      "latest": "2026-10-29 00:00:00",
+      "freshness": "非实时/数据未刷新",
+      "files": {}
+    }
+  ],
+  "last_refresh": {
+    "started_at": "2026-10-29T19:32:24",
+    "updated_at": "2026-10-29T19:32:42",
+    "state": "completed_with_errors",
+    "total": 20,
+    "completed": 20,
+    "success": [],
+    "skipped": [
+      {
+        "symbol": "29#JML8",
+        "profile": "day_2h_30m_5m",
+        "reason": "数据与算法指纹未变"
+      },
+      {
+        "symbol": "30#AGL8",
+        "profile": "day_2h_30m_5m",
+        "reason": "数据与算法指纹未变"
+      },
+      {
+        "symbol": "30#AUL8",
+        "profile": "day_2h_30m_5m",
+        "reason": "数据与算法指纹未变"
+      },
+      {
+        "symbol": "30#CUL8",
+        "profile": "day_2h_30m_5m",
+        "reason": "数据与算法指纹未变"
+      },
+      {
+        "symbol": "30#SNL8",
+        "profile": "day_2h_30m_5m",
+        "reason": "数据与算法指纹未变"
+      },
+      {
+        "symbol": "28#SFL8",
+        "profile": "day_1h_15m_3m",
+        "reason": "数据与算法指纹未变"
+      },
+      {
+        "symbol": "29#JML8",
+        "profile": "day_1h_15m_3m",
+        "reason": "数据与算法指纹未变"
+      },
+      {
+        "symbol": "30#AGL8",
+        "profile": "day_1h_15m_3m",
+        "reason": "数据与算法指纹未变"
+      },
+      {
+        "symbol": "30#AUL8",
+        "profile": "day_1h_15m_3m",
+        "reason": "数据与算法指纹未变"
+      },
+      {
+        "symbol": "30#CUL8",
+        "profile": "day_1h_15m_3m",
+        "reason": "数据与算法指纹未变"
+      },
+      {
+        "symbol": "30#SNL8",
+        "profile": "day_1h_15m_3m",
+        "reason": "数据与算法指纹未变"
+      },
+      {
+        "symbol": "47#ICL8",
+        "profile": "day_1h_15m_3m",
+        "reason": "数据与算法指纹未变"
+      },
+      {
+        "symbol": "47#IHL8",
+        "profile": "day_1h_15m_3m",
+        "reason": "数据与算法指纹未变"
+      },
+      {
+        "symbol": "47#IML8",
+        "profile": "day_1h_15m_3m",
+        "reason": "数据与算法指纹未变"
+      },
+      {
+        "symbol": "66#LCL8",
+        "profile": "day_1h_15m_3m",
+        "reason": "数据与算法指纹未变"
+      },
+      {
+        "symbol": "66#PSL8",
+        "profile": "day_1h_15m_3m",
+        "reason": "数据与算法指纹未变"
+      },
+      {
+        "symbol": "66#SIL8",
+        "profile": "day_1h_15m_3m",
+        "reason": "数据与算法指纹未变"
+      }
+    ],
+    "excluded": [
+      {
+        "symbol": "28#SFL8",
+        "profile": "day_2h_30m_5m",
+        "reason": "历史根数不足"
+      },
+      {
+        "symbol": "29#JDL8",
+        "profile": "day_2h_30m_5m",
+        "reason": "日线 2026-10-29，分钟线仍为 2026-08-06"
+      },
+      {
+        "symbol": "29#LHL8",
+        "profile": "day_2h_30m_5m",
+        "reason": "日线 2026-10-29，分钟线仍为 2026-08-06"
+      },
+      {
+        "symbol": "30#SCL8",
+        "profile": "day_2h_30m_5m",
+        "reason": "缺少日线或 5m 文件"
+      },
+      {
+        "symbol": "47#IFL8",
+        "profile": "day_2h_30m_5m",
+        "reason": "缺少日线或 5m 文件"
+      },
+      {
+        "symbol": "66#LCL8",
+        "profile": "day_2h_30m_5m",
+        "reason": "历史根数不足"
+      },
+      {
+        "symbol": "66#PDL8",
+        "profile": "day_2h_30m_5m",
+        "reason": "缺少日线或 5m 文件"
+      },
+      {
+        "symbol": "66#PSL8",
+        "profile": "day_2h_30m_5m",
+        "reason": "历史根数不足"
+      },
+      {
+        "symbol": "66#SIL8",
+        "profile": "day_2h_30m_5m",
+        "reason": "历史根数不足"
+      },
+      {
+        "symbol": "29#JDL8",
+        "profile": "day_1h_15m_3m",
+        "reason": "日线 2026-10-29，分钟线仍为 2026-08-06"
+      },
+      {
+        "symbol": "29#LHL8",
+        "profile": "day_1h_15m_3m",
+        "reason": "日线 2026-10-29，分钟线仍为 2026-08-06"
+      },
+      {
+        "symbol": "30#SCL8",
+        "profile": "day_1h_15m_3m",
+        "reason": "缺少日线或 1m 文件"
+      },
+      {
+        "symbol": "47#IFL8",
+        "profile": "day_1h_15m_3m",
+        "reason": "缺少日线或 1m 文件"
+      },
+      {
+        "symbol": "66#PDL8",
+        "profile": "day_1h_15m_3m",
+        "reason": "缺少日线或 1m 文件"
+      }
+    ],
+    "failed": [
+      {
+        "symbol": "47#ICL8",
+        "profile": "day_2h_30m_5m",
+        "error": "2 小时 数据不足，至少需要 65 根完整 K 线"
+      },
+      {
+        "symbol": "47#IHL8",
+        "profile": "day_2h_30m_5m",
+        "error": "2 小时 数据不足，至少需要 65 根完整 K 线"
+      },
+      {
+        "symbol": "47#IML8",
+        "profile": "day_2h_30m_5m",
+        "error": "2 小时 数据不足，至少需要 65 根完整 K 线"
+      }
+    ],
+    "message": "完成：新算 0，跳过 17，排除 14，失败 3。请逐份核对截止时间。",
+    "finished_at": "2026-10-29T19:32:42"
+  }
+}

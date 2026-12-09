@@ -1,0 +1,186 @@
+{
+  "started_at": "2026-10-29T19:32:24",
+  "updated_at": "2026-10-29T19:32:42",
+  "state": "completed_with_errors",
+  "total": 20,
+  "completed": 20,
+  "success": [],
+  "skipped": [
+    {
+      "symbol": "29#JML8",
+      "profile": "day_2h_30m_5m",
+      "reason": "数据与算法指纹未变"
+    },
+    {
+      "symbol": "30#AGL8",
+      "profile": "day_2h_30m_5m",
+      "reason": "数据与算法指纹未变"
+    },
+    {
+      "symbol": "30#AUL8",
+      "profile": "day_2h_30m_5m",
+      "reason": "数据与算法指纹未变"
+    },
+    {
+      "symbol": "30#CUL8",
+      "profile": "day_2h_30m_5m",
+      "reason": "数据与算法指纹未变"
+    },
+    {
+      "symbol": "30#SNL8",
+      "profile": "day_2h_30m_5m",
+      "reason": "数据与算法指纹未变"
+    },
+    {
+      "symbol": "28#SFL8",
+      "profile": "day_1h_15m_3m",
+      "reason": "数据与算法指纹未变"
+    },
+    {
+      "symbol": "29#JML8",
+      "profile": "day_1h_15m_3m",
+      "reason": "数据与算法指纹未变"
+    },
+    {
+      "symbol": "30#AGL8",
+      "profile": "day_1h_15m_3m",
+      "reason": "数据与算法指纹未变"
+    },
+    {
+      "symbol": "30#AUL8",
+      "profile": "day_1h_15m_3m",
+      "reason": "数据与算法指纹未变"
+    },
+    {
+      "symbol": "30#CUL8",
+      "profile": "day_1h_15m_3m",
+      "reason": "数据与算法指纹未变"
+    },
+    {
+      "symbol": "30#SNL8",
+      "profile": "day_1h_15m_3m",
+      "reason": "数据与算法指纹未变"
+    },
+    {
+      "symbol": "47#ICL8",
+      "profile": "day_1h_15m_3m",
+      "reason": "数据与算法指纹未变"
+    },
+    {
+      "symbol": "47#IHL8",
+      "profile": "day_1h_15m_3m",
+      "reason": "数据与算法指纹未变"
+    },
+    {
+      "symbol": "47#IML8",
+      "profile": "day_1h_15m_3m",
+      "reason": "数据与算法指纹未变"
+    },
+    {
+      "symbol": "66#LCL8",
+      "profile": "day_1h_15m_3m",
+      "reason": "数据与算法指纹未变"
+    },
+    {
+      "symbol": "66#PSL8",
+      "profile": "day_1h_15m_3m",
+      "reason": "数据与算法指纹未变"
+    },
+    {
+      "symbol": "66#SIL8",
+      "profile": "day_1h_15m_3m",
+      "reason": "数据与算法指纹未变"
+    }
+  ],
+  "excluded": [
+    {
+      "symbol": "28#SFL8",
+      "profile": "day_2h_30m_5m",
+      "reason": "历史根数不足"
+    },
+    {
+      "symbol": "29#JDL8",
+      "profile": "day_2h_30m_5m",
+      "reason": "日线 2026-10-29，分钟线仍为 2026-08-06"
+    },
+    {
+      "symbol": "29#LHL8",
+      "profile": "day_2h_30m_5m",
+      "reason": "日线 2026-10-29，分钟线仍为 2026-08-06"
+    },
+    {
+      "symbol": "30#SCL8",
+      "profile": "day_2h_30m_5m",
+      "reason": "缺少日线或 5m 文件"
+    },
+    {
+      "symbol": "47#IFL8",
+      "profile": "day_2h_30m_5m",
+      "reason": "缺少日线或 5m 文件"
+    },
+    {
+      "symbol": "66#LCL8",
+      "profile": "day_2h_30m_5m",
+      "reason": "历史根数不足"
+    },
+    {
+      "symbol": "66#PDL8",
+      "profile": "day_2h_30m_5m",
+      "reason": "缺少日线或 5m 文件"
+    },
+    {
+      "symbol": "66#PSL8",
+      "profile": "day_2h_30m_5m",
+      "reason": "历史根数不足"
+    },
+    {
+      "symbol": "66#SIL8",
+      "profile": "day_2h_30m_5m",
+      "reason": "历史根数不足"
+    },
+    {
+      "symbol": "29#JDL8",
+      "profile": "day_1h_15m_3m",
+      "reason": "日线 2026-10-29，分钟线仍为 2026-08-06"
+    },
+    {
+      "symbol": "29#LHL8",
+      "profile": "day_1h_15m_3m",
+      "reason": "日线 2026-10-29，分钟线仍为 2026-08-06"
+    },
+    {
+      "symbol": "30#SCL8",
+      "profile": "day_1h_15m_3m",
+      "reason": "缺少日线或 1m 文件"
+    },
+    {
+      "symbol": "47#IFL8",
+      "profile": "day_1h_15m_3m",
+      "reason": "缺少日线或 1m 文件"
+    },
+    {
+      "symbol": "66#PDL8",
+      "profile": "day_1h_15m_3m",
+      "reason": "缺少日线或 1m 文件"
+    }
+  ],
+  "failed": [
+    {
+      "symbol": "47#ICL8",
+      "profile": "day_2h_30m_5m",
+      "error": "2 小时 数据不足，至少需要 65 根完整 K 线"
+    },
+    {
+      "symbol": "47#IHL8",
+      "profile": "day_2h_30m_5m",
+      "error": "2 小时 数据不足，至少需要 65 根完整 K 线"
+    },
+    {
+      "symbol": "47#IML8",
+      "profile": "day_2h_30m_5m",
+      "error": "2 小时 数据不足，至少需要 65 根完整 K 线"
+    }
+  ],
+  "message": "完成：新算 0，跳过 17，排除 14，失败 3。请逐份核对截止时间。",
+  "finished_at": "2026-10-29T19:32:42"
+}
