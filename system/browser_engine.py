@@ -1374,6 +1374,129 @@ def build_ma_system(
     }
 
 
+
+from itertools import combinations
+
+
+def _line_value(intercept: float, slope: float, index: int) -> float:
+    return intercept + slope * index
+
+
+def _candidate_lines(level: dict, kind: str) -> list[dict]:
+    chart = level.get("chart", {})
+    bars = chart.get("bars", [])
+    fractals = chart.get("fractals", [])
+    atr = float(level.get("atr") or 0)
+    if len(bars) < 12 or atr <= 0:
+        return []
+    point_kind = "bottom" if kind == "rising" else "top"
+    opposite_kind = "top" if kind == "rising" else "bottom"
+    points = [point for point in fractals if point.get("kind") == point_kind][-10:]
+    opposites = [point for point in fractals if point.get("kind") == opposite_kind]
+    last_index = len(bars) - 1
+    tolerance = atr * 0.35
+    results = []
+    for first, second in combinations(points, 2):
+        i1, i2 = int(first["i"]), int(second["i"])
+        p1, p2 = float(first["price"]), float(second["price"])
+        span = i2 - i1
+        if span < 4 or span > 120:
+            continue
+        slope = (p2 - p1) / span
+        if kind == "rising" and slope <= 0 or kind == "falling" and slope >= 0:
+            continue
+        intercept = p1 - slope * i1
+        # Confirmed closes before the latest bar must not repeatedly invalidate the line.
+        violations = 0
+        for index in range(i2 + 1, last_index):
+            close = float(bars[index]["c"])
+            value = _line_value(intercept, slope, index)
+            if kind == "rising" and close < value - atr * 0.75:
+                violations += 1
+            if kind == "falling" and close > value + atr * 0.75:
+                violations += 1
+        if violations:
+            continue
+        touches = 2
+        for point in points:
+            index = int(point["i"])
+            if index in (i1, i2) or index < i1:
+                continue
+            if abs(float(point["price"]) - _line_value(intercept, slope, index)) <= tolerance:
+                touches += 1
+        steep = abs(slope) > atr * 0.25
+        recency = i2 / max(last_index, 1)
+        score = touches * 4 + min(span, 60) / 20 + recency * 2 - (1.5 if steep else 0)
+        channel = None
+        channel_points = [point for point in opposites if i1 <= int(point["i"]) <= last_index]
+        if channel_points:
+            if kind == "rising":
+                anchor = max(channel_points, key=lambda point: float(point["price"]) - slope * int(point["i"]))
+            else:
+                anchor = min(channel_points, key=lambda point: float(point["price"]) - slope * int(point["i"]))
+            channel_i = int(anchor["i"])
+            channel_intercept = float(anchor["price"]) - slope * channel_i
+            channel = {
+                "from_i": channel_i, "from_p": round(float(anchor["price"]), 4),
+                "to_i": last_index, "to_p": round(_line_value(channel_intercept, slope, last_index), 4),
+                "current": round(_line_value(channel_intercept, slope, last_index), 4),
+            }
+        current = _line_value(intercept, slope, last_index)
+        previous = _line_value(intercept, slope, last_index - 1)
+        close = float(bars[-1]["c"])
+        previous_close = float(bars[-2]["c"])
+        buffer_value = atr * 0.25
+        if kind == "rising":
+            breakout = "收盘跌破·趋势预警" if previous_close >= previous - buffer_value and close < current - buffer_value else "位于支撑线下方" if close < current - buffer_value else "支撑线尚未跌破"
+            distance = close - current
+        else:
+            breakout = "收盘突破·趋势预警" if previous_close <= previous + buffer_value and close > current + buffer_value else "位于压力线上方" if close > current + buffer_value else "压力线尚未突破"
+            distance = current - close
+        results.append({
+            "kind": kind,
+            "from_i": i1, "from_p": round(p1, 4), "to_i": last_index, "to_p": round(current, 4),
+            "slope": round(slope, 6), "current": round(current, 4), "touches": touches,
+            "status": "三点以上验证" if touches >= 3 and not steep else "两点候选" if touches < 3 else "候选·斜率偏陡",
+            "steep": steep, "break_state": breakout,
+            "distance_atr": round(distance / atr, 3), "channel": channel,
+            "anchor_times": [str(bars[i1]["t"]), str(bars[i2]["t"])],
+            "score": score,
+        })
+    return results
+
+
+def enrich_trendlines(level: dict) -> None:
+    """Add deterministic reaction-pivot trendlines and parallel channel candidates."""
+    lines = []
+    for kind in ("rising", "falling"):
+        candidates = _candidate_lines(level, kind)
+        if candidates:
+            best = max(candidates, key=lambda item: item["score"])
+            best.pop("score", None)
+            lines.append(best)
+    level.setdefault("chart", {})["trendlines"] = lines
+    level["trendlines"] = lines
+    if not lines:
+        summary = "当前没有同时满足方向、间距和未失效约束的斜线，不强行连线。"
+    else:
+        parts = []
+        for line in lines:
+            name = "上升支撑线" if line["kind"] == "rising" else "下降压力线"
+            channel_text = f"，平行通道 {line['channel']['current']}" if line.get("channel") else ""
+            parts.append(f"{name} {line['current']}（{line['status']}，{line['touches']} 个锚点/触点，{line['break_state']}{channel_text}）")
+        summary = "；".join(parts)
+    level["trendline_reading"] = {
+        "summary": summary,
+        "rules": [
+            "上升趋势线连接至少两个抬升的确认底分型；下降趋势线连接至少两个降低的确认顶分型。两点只是候选，第三触点才增强有效性。",
+            "平行通道由主趋势线斜率投影到对面反应高/低点；通道代表区域，不是必然反转的精确价格。",
+            "斜率过陡时降级为候选；锚点过近、方向不符或历史中继收盘已失效的线直接舍弃。",
+            "突破按已收盘 K 线与 0.25×ATR 缓冲识别，只作趋势预警；仍须结构、水平支撑压力和 MACD/均线共同确认，不单独开仓。",
+        ],
+        "method": "使用本级别已确认分型自动搜索候选线；评分优先触点数量、锚点间距和近端有效性，不承诺唯一人工画法。",
+    }
+
+
 ENDPOINTS = {
     "day": "getDailyKLine?symbol={symbol}",
     "60m": "getFewMinLine?symbol={symbol}&type=60",
@@ -1638,6 +1761,7 @@ def analyse_one(item: dict, equity: float, now: pd.Timestamp, ma_preset: str = "
         for timeframe in ENDPOINTS:
             frame, url, removed = fetch_bars(remote, timeframe, now)
             levels[timeframe] = level_structure(frame, timeframe, include_probability=False)
+            enrich_trendlines(levels[timeframe])
             enrich_ma_level(levels[timeframe], frame, MA_PRESETS[ma_preset]["periods"])
             complete_end = frame.timestamp.iloc[-1] + pd.Timedelta(minutes=int(timeframe.removesuffix("m"))) if timeframe != "day" else frame.timestamp.iloc[-1]
             ranges[timeframe] = {"first": str(frame.timestamp.iloc[0]), "last": str(frame.timestamp.iloc[-1]), "complete_end": str(complete_end), "count": len(frame)}
