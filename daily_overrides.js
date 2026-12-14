@@ -44,7 +44,7 @@ window.TIN_DAILY_INPUT = {
     "price": "双向",
     "mine": "中性",
     "smelt": "中性",
-    "demand": "中性",
+    "demand": "中性偏空",
     "spread": "偏多",
     "inventory": "偏多",
     "position": "双向",
