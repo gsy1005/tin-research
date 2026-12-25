@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>锡提炼版日报 · DISTILLED DAILY</title>
+<style>
+:root{--red:#B03A2E;--ink:#1f2937;--line:#c9cfd6;--soft:#F5F6F8;--green:#1E8E3E}
+*{box-sizing:border-box}
+body{margin:0;background:#e9edf1;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}
+.ctrl{max-width:1900px;margin:auto;padding:12px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ctrl a{color:#2563eb;text-decoration:none;font-size:14px}
+.ctrl .spacer{flex:1}
+.ctrl button{border:0;border-radius:4px;background:var(--red);color:#fff;padding:8px 18px;font:700 14px "Microsoft YaHei",sans-serif;cursor:pointer}
+table.d{width:1900px;margin:0 auto 36px;border-collapse:collapse;background:#fff;box-shadow:0 1px 8px rgba(20,35,55,.08);font-size:14px}
+table.d th,table.d td{border:1px solid var(--line);padding:10px 12px;vertical-align:top;text-align:left;line-height:1.7}
+table.d thead th{background:var(--red);color:#fff;font-size:15px;letter-spacing:2px;text-align:center;padding:12px}
+td.date{width:110px;text-align:center;font-weight:700}
+td.date .sub{font-weight:400;font-size:12px;color:#6b7280;margin-top:6px}
+td.spot{width:330px}
+td.logic{width:480px}
+td.chg{width:480px}
+td.rate{width:260px}
+td.watch{width:280px}
+.p{font-weight:700}
+.up{color:var(--red);font-weight:700}
+.down{color:var(--green);font-weight:700}
+ol{margin:0;padding-left:20px}
+ol li{margin:0 0 6px}
+.foot{max-width:1900px;margin:-24px auto 30px;display:flex;justify-content:space-between;color:#6b7280;font-size:11px;padding:0 4px}
+@media print{.ctrl{display:none}body{background:#fff}table.d{box-shadow:none}}
+</style>
+</head>
+<body>
+<nav class="ctrl"><a href="index.html?v=distill">← 返回工作台</a><a href="sheet.html">查看数据日报</a><a href="strategy.html">供需策略</a><span class="spacer"></span><button onclick="window.print()">打印 / 另存 PDF</button></nav>
+<table class="d">
+<thead><tr><th style="width:110px">日期</th><th style="width:330px">现货/基差</th><th style="width:480px">策略和逻辑</th><th style="width:480px">日度变化</th><th style="width:260px">评级</th><th style="width:280px">关注点</th></tr></thead>
+<tbody><tr>
+<td class="date" id="cDate"></td>
+<td class="spot" id="cSpot"></td>
+<td class="logic" id="cLogic"></td>
+<td class="chg"><ol id="cChg"></ol></td>
+<td class="rate" id="cRate"></td>
+<td class="watch"><ol id="cWatch"></ol></td>
+</tr></tbody>
+</table>
+<div class="foot"><span>锡提炼版日报 · 内部材料，不构成投资建议</span><span>数据来源：Mysteel、SMM、SHFE、LME 及公开资料</span></div>
+<script src="db_data.js"></script>
+<script src="distill_data.js"></script>
+<script>
+(function(){
+  var D=window.TIN_DISTILL||{};
+  function series(k){var x=(window.DB_DATA||[]).find(function(x){return x.k===k;});return x?x.s.filter(function(p){return typeof p[1]==='number';}):[];}
+  function last(k){var s=series(k);return s.length?s[s.length-1]:null;}
+  function prev(k){var s=series(k);return s.length>1?s[s.length-2]:null;}
+  function fmt(x){return Number(x).toLocaleString('zh-CN');}
+  function paint(t){
+    return t.replace(/(涨|增加|走高|抬升)\s*([\d,\.]+)/g,'<span class="up">$1 $2</span>')
+            .replace(/(跌|减少|回落|收窄)\s*([\d,\.]+)/g,'<span class="down">$1 $2</span>');
+  }
+  var price=last('d63'),pPrice=prev('d63'),spread=last('d64'),smm=last('d0'),pSmm=prev('d0'),prem=last('d13')||last('d65');
+  var lines=[];
+  if(smm){var d=pSmm?smm[1]-pSmm[1]:0;lines.push('SMM 1#锡均价 '+fmt(smm[1])+'，日'+(d>=0?'<span class="up">涨 '+fmt(d)+'</span>':'<span class="down">跌 '+fmt(Math.abs(d)))+'</span>');}
+  if(price){var pd=pPrice?price[1]-pPrice[1]:0;lines.push('沪锡收盘（连一）'+fmt(price[1])+'，环比 '+(pd>=0?'+':'')+fmt(pd));}
+  if(prem)lines.push('云锡升贴水 '+fmt(prem[1]));
+  if(spread)lines.push('月差（连一-连二）'+fmt(spread[1]));
+  (D.spotExtra||[]).forEach(function(x){lines.push(x);});
+  document.getElementById('cDate').innerHTML=D.date+'<div class="sub">沪锡 SN</div>';
+  document.getElementById('cSpot').innerHTML=lines.map(function(x){return '<div>'+paint(x)+'</div>';}).join('');
+  document.getElementById('cLogic').innerHTML=
+    '<div class="p">定性：'+paint(D.qualitative||'')+'</div>'+
+    '<ol><li><b>单边：</b>'+paint(D.single||'')+'</li><li><b>月差：</b>'+paint(D.spread||'')+'</li></ol>';
+  document.getElementById('cChg').innerHTML=(D.changes||[]).map(function(x){return '<li>'+paint(x)+'</li>';}).join('');
+  document.getElementById('cRate').innerHTML='<div><b>1、单边：</b>'+paint(D.ratingSingle||'')+'</div><div style="margin-top:8px"><b>2、月差：</b>'+paint(D.ratingSpread||'')+'</div>';
+  document.getElementById('cWatch').innerHTML=(D.watch||[]).map(function(x){return '<li>'+paint(x)+'</li>';}).join('');
+})();
+</script>
+</body>
+</html>
