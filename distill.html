@@ -58,7 +58,9 @@ ol li{margin:0 0 6px}
     return t.replace(/(涨|增加|走高|抬升)\s*([\d,\.]+)/g,'<span class="up">$1 $2</span>')
             .replace(/(跌|减少|回落|收窄)\s*([\d,\.]+)/g,'<span class="down">$1 $2</span>');
   }
-  var price=last('d63'),pPrice=prev('d63'),spread=last('d64'),smm=last('d0'),pSmm=prev('d0'),prem=last('d13')||last('d65');
+  var price=last('d63'),pPrice=prev('d63'),spread=last('d64'),smm=last('d0'),pSmm=prev('d0');
+  var premA=last('d13'),premB=last('d65'),prem=premA;
+  if(premA&&premB)prem=premA[0]>=premB[0]?premA:premB;
   var lines=[];
   if(smm){var d=pSmm?smm[1]-pSmm[1]:0;lines.push('SMM 1#锡均价 '+fmt(smm[1])+'，日'+(d>=0?'<span class="up">涨 '+fmt(d)+'</span>':'<span class="down">跌 '+fmt(Math.abs(d)))+'</span>');}
   if(price){var pd=pPrice?price[1]-pPrice[1]:0;lines.push('沪锡收盘（连一）'+fmt(price[1])+'，环比 '+(pd>=0?'+':'')+fmt(pd));}
