@@ -40,7 +40,7 @@
   function changeText(cur,pre,unit){if(!cur||!pre)return '暂无可比值';var d=cur[1]-pre[1];return '较'+(pre[0].slice(5).replace('-','/'))+(d===0?'持平':(d>0?'增加 ':'减少 ')+fmt(Math.abs(d))+(unit||''));}
   function context(){
     var wh=last('d339'),lme=last('d334'),down=last('d72'),trade=last('d71'),price=last('d0'),prem=last('d65'),sox=last('d557'),social=last('d739');
-    var day=[wh,lme,down,trade,price,prem,sox].filter(Boolean).map(function(p){return p[0];}).sort().pop()||'';
+    var day=[wh,lme,down,trade,price,prem,sox,social].filter(Boolean).map(function(p){return p[0];}).sort().pop()||'';
     var pDown=prev('d72'),pTrade=prev('d71'),pPrem=prev('d65'),pWh=prev('d339'),pLme=prev('d334'),pSox=prev('d557'),pSocial=prev('d739');
     var total=down&&trade?down[1]+trade[1]:null;
     var oldTotal=pDown&&pTrade&&pDown[0]===pTrade[0]?pDown[1]+pTrade[1]:null;
