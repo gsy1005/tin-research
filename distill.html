@@ -5,45 +5,67 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>锡提炼版日报 · DISTILLED DAILY</title>
 <style>
-:root{--red:#B03A2E;--ink:#1f2937;--line:#c9cfd6;--soft:#F5F6F8;--green:#1E8E3E}
+:root{--red:#A93226;--red2:#C0392B;--ink:#212b36;--muted:#6b7280;--line:#d8dde3;--soft:#F6F7F9;--green:#1E8E3E;--blue:#2563eb}
 *{box-sizing:border-box}
 body{margin:0;background:#e9edf1;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}
-.ctrl{max-width:1900px;margin:auto;padding:12px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.ctrl a{color:#2563eb;text-decoration:none;font-size:14px}
+.ctrl{max-width:2440px;margin:auto;padding:12px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ctrl a{color:var(--blue);text-decoration:none;font-size:14px}
 .ctrl .spacer{flex:1}
 .ctrl button{border:0;border-radius:4px;background:var(--red);color:#fff;padding:8px 18px;font:700 14px "Microsoft YaHei",sans-serif;cursor:pointer}
-table.d{width:1900px;margin:0 auto 36px;border-collapse:collapse;background:#fff;box-shadow:0 1px 8px rgba(20,35,55,.08);font-size:14px}
-table.d th,table.d td{border:1px solid var(--line);padding:10px 12px;vertical-align:top;text-align:left;line-height:1.7}
-table.d thead th{background:var(--red);color:#fff;font-size:15px;letter-spacing:2px;text-align:center;padding:12px}
-td.date{width:110px;text-align:center;font-weight:700}
-td.date .sub{font-weight:400;font-size:12px;color:#6b7280;margin-top:6px}
-td.spot{width:330px}
-td.logic{width:480px}
-td.chg{width:480px}
-td.rate{width:260px}
-td.watch{width:280px}
-.p{font-weight:700}
-.up{color:var(--red);font-weight:700}
+.wrap{max-width:2440px;margin:0 auto 30px;background:#fff;box-shadow:0 2px 14px rgba(20,35,55,.10);border-radius:6px;overflow:hidden}
+table.d{width:100%;border-collapse:collapse;font-size:15px}
+table.d th,table.d td{border:1px solid var(--line);padding:16px 18px;vertical-align:top;text-align:left;line-height:1.85}
+table.d thead th{background:linear-gradient(180deg,#B03A2E,#96281B);color:#fff;font-size:17px;letter-spacing:6px;text-align:center;padding:18px 10px 14px;font-weight:700}
+table.d thead th small{display:block;font-size:10px;letter-spacing:2px;font-weight:400;opacity:.75;margin-top:3px}
+td.date{width:150px;text-align:center;background:var(--soft)}
+td.date .d1{font-size:20px;font-weight:800;letter-spacing:1px;color:var(--red)}
+td.date .d2{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.6}
+td.date .tag{display:inline-block;margin-top:10px;border:1px solid var(--red);color:var(--red);border-radius:3px;padding:2px 10px;font-size:12px;font-weight:700;letter-spacing:2px}
+td.spot{width:430px}
+td.logic{width:620px}
+td.chg{width:600px}
+td.rate{width:270px;background:var(--soft)}
+td.watch{width:370px}
+.sline{padding:7px 0;border-bottom:1px dashed #e3e7ec}
+.sline:last-child{border-bottom:0}
+.sline b{color:var(--red)}
+.qual{background:var(--soft);border-left:4px solid var(--red);padding:10px 14px;margin-bottom:12px;border-radius:0 4px 4px 0}
+ol.m{margin:0;padding:0;list-style:none;counter-reset:m}
+ol.m li{counter-increment:m;position:relative;padding:6px 0 6px 34px}
+ol.m li::before{content:counter(m);position:absolute;left:0;top:12px;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+ol.m li b{color:var(--red)}
+.rblock{padding:10px 0;border-bottom:1px dashed #dfe3e8}
+.rblock:last-child{border-bottom:0}
+.rblock .rt{font-size:13px;color:var(--muted);letter-spacing:2px}
+.rblock .rv{font-size:16px;font-weight:800;margin-top:4px;line-height:1.7}
+.up{color:var(--red2);font-weight:700}
 .down{color:var(--green);font-weight:700}
-ol{margin:0;padding-left:20px}
-ol li{margin:0 0 6px}
-.foot{max-width:1900px;margin:-24px auto 30px;display:flex;justify-content:space-between;color:#6b7280;font-size:11px;padding:0 4px}
-@media print{.ctrl{display:none}body{background:#fff}table.d{box-shadow:none}}
+.foot{max-width:2440px;margin:-14px auto 30px;display:flex;justify-content:space-between;color:var(--muted);font-size:11px;padding:0 6px}
+@media print{.ctrl{display:none}body{background:#fff}.wrap{box-shadow:none}}
 </style>
 </head>
 <body>
-<nav class="ctrl"><a href="index.html?v=distill">← 返回工作台</a><a href="sheet.html">查看数据日报</a><a href="strategy.html">供需策略</a><span class="spacer"></span><button onclick="window.print()">打印 / 另存 PDF</button></nav>
+<nav class="ctrl"><a href="index.html?v=distill">← 返回工作台</a><a href="sheet.html">查看数据日报</a><a href="strategy.html">供需策略</a><span class="spacer"></span><button onclick="window.print()">打印 / 另存 PDF</button><button onclick="exportDistillPNG()">导出图片 PNG</button></nav>
+<div class="wrap">
 <table class="d">
-<thead><tr><th style="width:110px">日期</th><th style="width:330px">现货/基差</th><th style="width:480px">策略和逻辑</th><th style="width:480px">日度变化</th><th style="width:260px">评级</th><th style="width:280px">关注点</th></tr></thead>
+<thead><tr>
+<th style="width:150px">日期<small>DATE</small></th>
+<th style="width:430px">现货/基差<small>SPOT & BASIS</small></th>
+<th style="width:620px">策略和逻辑<small>STRATEGY & LOGIC</small></th>
+<th style="width:600px">日度变化<small>DAILY CHANGES</small></th>
+<th style="width:270px">评级<small>RATING</small></th>
+<th style="width:370px">关注点<small>FOCUS</small></th>
+</tr></thead>
 <tbody><tr>
 <td class="date" id="cDate"></td>
 <td class="spot" id="cSpot"></td>
 <td class="logic" id="cLogic"></td>
-<td class="chg"><ol id="cChg"></ol></td>
+<td class="chg"><ol class="m" id="cChg"></ol></td>
 <td class="rate" id="cRate"></td>
-<td class="watch"><ol id="cWatch"></ol></td>
+<td class="watch"><ol class="m" id="cWatch"></ol></td>
 </tr></tbody>
 </table>
+</div>
 <div class="foot"><span>锡提炼版日报 · 内部材料，不构成投资建议</span><span>数据来源：Mysteel、SMM、SHFE、LME 及公开资料</span></div>
 <script src="db_data.js"></script>
 <script src="distill_data.js"></script>
@@ -62,20 +84,60 @@ ol li{margin:0 0 6px}
   var premA=last('d13'),premB=last('d65'),prem=premA;
   if(premA&&premB)prem=premA[0]>=premB[0]?premA:premB;
   var lines=[];
-  if(smm){var d=pSmm?smm[1]-pSmm[1]:0;lines.push('SMM 1#锡均价 '+fmt(smm[1])+'，日'+(d>=0?'<span class="up">涨 '+fmt(d)+'</span>':'<span class="down">跌 '+fmt(Math.abs(d)))+'</span>');}
-  if(price){var pd=pPrice?price[1]-pPrice[1]:0;lines.push('沪锡收盘（连一）'+fmt(price[1])+'，环比 '+(pd>=0?'+':'')+fmt(pd));}
-  if(prem)lines.push('云锡升贴水 '+fmt(prem[1]));
-  if(spread)lines.push('月差（连一-连二）'+fmt(spread[1]));
+  if(smm){var d=pSmm?smm[1]-pSmm[1]:0;lines.push('<b>SMM 1#锡均价</b> '+fmt(smm[1])+'，日'+(d>=0?'<span class="up">涨 '+fmt(d)+'</span>':'<span class="down">跌 '+fmt(Math.abs(d)))+'</span>');}
+  if(price){var pd=pPrice?price[1]-pPrice[1]:0;lines.push('<b>沪锡收盘（连一）</b> '+fmt(price[1])+'，环比 '+(pd>=0?'+':'')+fmt(pd));}
+  if(prem)lines.push('<b>云锡升贴水</b> '+fmt(prem[1]));
+  if(spread)lines.push('<b>月差（连一-连二）</b> '+fmt(spread[1]));
   (D.spotExtra||[]).forEach(function(x){lines.push(x);});
-  document.getElementById('cDate').innerHTML=D.date+'<div class="sub">沪锡 SN</div>';
-  document.getElementById('cSpot').innerHTML=lines.map(function(x){return '<div>'+paint(x)+'</div>';}).join('');
+  document.getElementById('cDate').innerHTML='<div class="d1">'+(D.date||'')+'</div><div class="d2">沪锡 SN<br>提炼版日报</div><div class="tag">日度</div>';
+  document.getElementById('cSpot').innerHTML=lines.map(function(x){return '<div class="sline">'+paint(x)+'</div>';}).join('');
   document.getElementById('cLogic').innerHTML=
-    '<div class="p">定性：'+paint(D.qualitative||'')+'</div>'+
-    '<ol><li><b>单边：</b>'+paint(D.single||'')+'</li><li><b>月差：</b>'+paint(D.spread||'')+'</li></ol>';
+    '<div class="qual">'+paint(D.qualitative||'')+'</div>'+
+    '<ol class="m"><li><b>单边：</b>'+paint(D.single||'')+'</li><li><b>月差：</b>'+paint(D.spread||'')+'</li></ol>';
   document.getElementById('cChg').innerHTML=(D.changes||[]).map(function(x){return '<li>'+paint(x)+'</li>';}).join('');
-  document.getElementById('cRate').innerHTML='<div><b>1、单边：</b>'+paint(D.ratingSingle||'')+'</div><div style="margin-top:8px"><b>2、月差：</b>'+paint(D.ratingSpread||'')+'</div>';
+  document.getElementById('cRate').innerHTML=
+    '<div class="rblock"><div class="rt">单边 SINGLE</div><div class="rv">'+paint(D.ratingSingle||'')+'</div></div>'+
+    '<div class="rblock"><div class="rt">月差 SPREAD</div><div class="rv">'+paint(D.ratingSpread||'')+'</div></div>';
   document.getElementById('cWatch').innerHTML=(D.watch||[]).map(function(x){return '<li>'+paint(x)+'</li>';}).join('');
 })();
+
+function exportDistillPNG(){
+  var wrap=document.querySelector('.wrap');
+  if(!wrap){alert('未找到表格节点');return;}
+  var css='';
+  try{
+    for(var i=0;i<document.styleSheets.length;i++){
+      var ss=document.styleSheets[i];
+      try{
+        var rules=ss.cssRules||ss.rules;
+        for(var j=0;j<rules.length;j++){css+=rules[j].cssText+'\n';}
+      }catch(e){}
+    }
+  }catch(e){}
+  css+='body{margin:0;background:#ffffff;}';
+  var html='<!DOCTYPE html><html><head><meta charset="utf-8"><style>'+css+'</style></head><body>'+new XMLSerializer().serializeToString(wrap)+'</body></html>';
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+wrap.offsetWidth+'" height="'+wrap.offsetHeight+'"><foreignObject width="100%" height="100%">'+html.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</foreignObject></svg>';
+  var url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  var img=new Image();
+  img.onload=function(){
+    var scale=2;
+    var canvas=document.createElement('canvas');
+    canvas.width=wrap.offsetWidth*scale;
+    canvas.height=wrap.offsetHeight*scale;
+    var ctx=canvas.getContext('2d');
+    ctx.fillStyle='#ffffff';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.scale(scale,scale);
+    ctx.drawImage(img,0,0);
+    var a=document.createElement('a');
+    var d=(window.TIN_DISTILL&&TIN_DISTILL.date)||new Date().toISOString().slice(0,10);
+    a.download='锡提炼版日报_'+d+'.png';
+    a.href=canvas.toDataURL('image/png');
+    a.click();
+  };
+  img.onerror=function(){alert('导出失败，请使用 打印/另存PDF');};
+  img.src=url;
+}
 </script>
 </body>
 </html>
